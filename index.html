@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Control OC — 2025 · 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tensorflow/4.10.0/tf.min.js"></script>
+<style>
+:root{
+  --bg:#eef2f7; --bg2:#e4eaf3; --bg3:#f8fafc;
+  --card:#ffffff; --card2:#f1f5fb; --card3:#e8eef8;
+  --border:#d0daea; --border2:#b8ccdf;
+  --shadow:0 2px 12px rgba(30,60,120,.09), 0 1px 3px rgba(30,60,120,.06);
+  --shadow-h:0 6px 24px rgba(30,60,120,.14), 0 2px 6px rgba(30,60,120,.08);
+  --c25:#1666d6; --c25l:rgba(22,102,214,.12); --c25m:#4488ee;
+  --c26:#d63a1b; --c26l:rgba(214,58,27,.12); --c26m:#e86448;
+  --amber:#d97706; --amberl:rgba(217,119,6,.12);
+  --green:#0d9488; --greenl:rgba(13,148,136,.12);
+  --purple:#7c3aed; --purplel:rgba(124,58,237,.12);
+  --nn:#059669; --nnl:rgba(5,150,105,.12);
+  --text:#1e293b; --text2:#475569; --text3:#94a3b8;
+  --fh:'Sora',sans-serif; --fm:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--fh);min-height:100vh;overflow-x:hidden}
+
+/* subtle grid pattern */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(22,102,214,.028) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(22,102,214,.028) 1px,transparent 1px);
+  background-size:40px 40px}
+
+/* ── HEADER ── */
+header{position:sticky;top:0;z-index:200;
+  background:rgba(248,250,252,.95);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);height:62px;
+  display:flex;align-items:center;justify-content:space-between;padding:0 2rem;
+  box-shadow:0 1px 6px rgba(30,60,120,.08)}
+.logo{display:flex;align-items:center;gap:11px}
+.logo-box{width:34px;height:34px;background:linear-gradient(135deg,var(--c25),#0d4fc0);
+  border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;
+  box-shadow:0 3px 10px rgba(22,102,214,.35)}
+.logo-name{font-family:var(--fh);font-size:1.25rem;font-weight:800;color:var(--text)}
+.logo-name span{color:var(--c25)}
+.logo-sub{font-size:.63rem;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-top:1px}
+.hdr-r{display:flex;align-items:center;gap:12px}
+.tag-info{background:var(--amberl);border:1px solid rgba(217,119,6,.3);
+  color:var(--amber);font-size:.68rem;padding:3px 10px;border-radius:20px;
+  font-weight:600;display:none}
+.tag-info.on{display:inline-block}
+.live{display:flex;align-items:center;gap:5px;font-size:.68rem;color:var(--text3)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:bl 2s infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* YEAR TOGGLE */
+.ytog{display:flex;background:var(--card2);border:1px solid var(--border);
+  border-radius:10px;padding:3px;gap:3px}
+.yb{font-family:var(--fh);font-size:.85rem;font-weight:700;
+  padding:6px 22px;border-radius:8px;border:none;cursor:pointer;
+  background:transparent;color:var(--text3);transition:all .2s}
+.yb:hover:not(.a25):not(.a26){color:var(--text);background:white}
+.yb.a25{background:var(--c25);color:#fff;box-shadow:0 2px 10px rgba(22,102,214,.4)}
+.yb.a26{background:var(--c26);color:#fff;box-shadow:0 2px 10px rgba(214,58,27,.35)}
+
+/* ── MAIN ── */
+main{position:relative;z-index:1;padding:1.5rem 2rem;max-width:1600px;margin:0 auto}
+
+/* SECTION HEADER */
+.sh{display:flex;align-items:center;gap:10px;margin:2rem 0 .9rem}
+.sh:first-of-type{margin-top:0}
+.sn{width:28px;height:28px;border-radius:7px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fh);font-size:.78rem;font-weight:800;color:#fff}
+.sn-b{background:linear-gradient(135deg,var(--c25),#0d4fc0)}
+.sn-r{background:linear-gradient(135deg,var(--c26),#b32c12)}
+.sn-g{background:linear-gradient(135deg,var(--nn),#047857)}
+.sn-n{background:var(--card3);color:var(--text3)}
+.st{font-family:var(--fh);font-size:1.15rem;font-weight:700;color:var(--text)}
+.sl{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+.ytag{font-family:var(--fh);font-size:.65rem;font-weight:700;
+  padding:2px 9px;border-radius:20px;letter-spacing:.8px}
+.yt25{background:var(--c25l);color:var(--c25);border:1px solid rgba(22,102,214,.25)}
+.yt26{background:var(--c26l);color:var(--c26);border:1px solid rgba(214,58,27,.25)}
+.ytnn{background:var(--nnl);color:var(--nn);border:1px solid rgba(5,150,105,.25)}
+
+/* BANNER */
+.banner{display:none;align-items:center;gap:9px;background:rgba(217,119,6,.07);
+  border:1px solid rgba(217,119,6,.22);border-radius:9px;padding:7px 13px;
+  margin-bottom:.9rem;font-size:.76rem;color:var(--amber);font-weight:500}
+.banner.on{display:flex}
+
+/* KPI */
+.kpi-g{display:grid;grid-template-columns:repeat(5,1fr);gap:.9rem}
+.kc{background:var(--card);border:1px solid var(--border);border-radius:13px;
+  padding:1rem 1.1rem;position:relative;overflow:hidden;box-shadow:var(--shadow);
+  transition:transform .2s,box-shadow .2s;animation:up .4s ease both}
+.kc:hover{transform:translateY(-3px);box-shadow:var(--shadow-h)}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:13px 13px 0 0}
+.kc:nth-child(1)::before{background:linear-gradient(90deg,var(--c25),var(--c25m))}
+.kc:nth-child(2)::before{background:linear-gradient(90deg,var(--amber),#f59e0b)}
+.kc:nth-child(3)::before{background:linear-gradient(90deg,var(--green),#0f9f91)}
+.kc:nth-child(4)::before{background:linear-gradient(90deg,var(--purple),#9333ea)}
+.kc:nth-child(5)::before{background:linear-gradient(90deg,var(--c26),var(--c26m))}
+.kc-ico{position:absolute;top:.9rem;right:.9rem;font-size:1.3rem;opacity:.18}
+.kc-l{font-size:.63rem;text-transform:uppercase;letter-spacing:1.4px;color:var(--text3);margin-bottom:4px}
+.kc-v{font-family:var(--fh);font-size:1.7rem;font-weight:800;line-height:1;color:var(--text)}
+.kc-s{font-size:.67rem;color:var(--text3);margin-top:3px}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.1rem}
+.g1{display:grid;grid-template-columns:1fr;gap:1.1rem}
+
+/* CHART CARD */
+.cc{background:var(--card);border:1px solid var(--border);border-radius:13px;
+  padding:1.1rem 1.3rem;box-shadow:var(--shadow);animation:up .45s ease both}
+.cc:hover{box-shadow:var(--shadow-h);border-color:var(--border2)}
+.cc-t{font-family:var(--fh);font-size:.92rem;font-weight:700;color:var(--text);
+  display:flex;align-items:center;gap:7px;margin-bottom:2px}
+.pip{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.cc-s{font-size:.67rem;color:var(--text3);margin-bottom:.9rem}
+
+/* ── HEATMAP ── */
+.hm-wrap{overflow-x:auto;padding-bottom:6px}
+.hm-legend{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.hm-legend-label{font-size:.65rem;color:var(--text3);font-weight:500;letter-spacing:.5px}
+.hm-grad-bar{width:140px;height:10px;border-radius:5px;flex-shrink:0}
+.hm-legend-ticks{display:flex;justify-content:space-between;width:140px;font-size:.6rem;color:var(--text3)}
+.hm-tab{border-collapse:separate;border-spacing:2px;min-width:100%}
+.hm-tab th{font-size:.67rem;font-weight:700;color:var(--text3);
+  text-align:center;padding:4px 5px;white-space:nowrap;letter-spacing:.5px}
+.hm-tab td{padding:7px 6px;border-radius:5px;text-align:center;
+  font-family:var(--fm);font-size:.68rem;font-weight:600;
+  transition:transform .12s,box-shadow .12s;cursor:default;white-space:nowrap}
+.hm-tab td:not(.hl):hover{transform:scale(1.15);box-shadow:0 3px 10px rgba(0,0,0,.15);z-index:5;position:relative}
+.hl{font-size:.68rem;color:var(--text2);text-align:left!important;
+  background:transparent!important;border-radius:0!important;
+  padding-right:10px!important;max-width:175px;overflow:hidden;text-overflow:ellipsis;
+  font-family:var(--fh);font-weight:500}
+
+/* TABLE */
+.tw{overflow-x:auto;max-height:500px;overflow-y:auto}
+table.dt{width:100%;border-collapse:collapse;font-size:.78rem}
+table.dt thead th{background:var(--card2);font-family:var(--fh);font-size:.7rem;
+  font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);
+  padding:9px 11px;text-align:left;border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:2;cursor:pointer;user-select:none}
+table.dt thead th:hover{color:var(--c25)}
+table.dt tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+table.dt tbody tr:hover{background:var(--c25l)}
+table.dt tbody td{padding:8px 11px}
+.rk{display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:5px;font-weight:800;font-size:.72rem}
+.r1{background:linear-gradient(135deg,#fbbf24,#d97706);color:#fff}
+.r2{background:linear-gradient(135deg,#94a3b8,#64748b);color:#fff}
+.r3{background:linear-gradient(135deg,#cd7f32,#a06020);color:#fff}
+.rn{background:var(--card2);color:var(--text3)}
+.bl{display:flex;align-items:center;gap:7px}
+.bt{flex:1;height:5px;background:var(--card3);border-radius:3px;min-width:50px}
+.bf{height:100%;border-radius:3px}
+
+/* ── NN PROJECTION SECTION ── */
+.nn-status{display:flex;align-items:center;gap:10px;background:var(--nnl);
+  border:1px solid rgba(5,150,105,.25);border-radius:10px;padding:10px 14px;
+  margin-bottom:1rem;font-size:.8rem;color:var(--nn);font-weight:600}
+.nn-spinner{width:16px;height:16px;border:2px solid rgba(5,150,105,.3);
+  border-top-color:var(--nn);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nn-done .nn-spinner{display:none}
+.nn-done::before{content:'✓ ';font-weight:800}
+.nn-note{font-size:.68rem;color:var(--text3);margin-top:.5rem;font-style:italic}
+
+/* PROJECTION CHART CARD */
+.proj-card{background:linear-gradient(135deg,rgba(5,150,105,.05),rgba(5,150,105,.02));
+  border:1px solid rgba(5,150,105,.2);border-radius:13px;padding:1.1rem 1.3rem;
+  box-shadow:var(--shadow);animation:up .5s ease both}
+.proj-card:hover{box-shadow:var(--shadow-h)}
+
+/* PROJ TABLE */
+.proj-tbl-wrap{overflow-x:auto;margin-top:.8rem}
+table.ptbl{width:100%;border-collapse:collapse;font-size:.77rem}
+table.ptbl thead th{background:rgba(5,150,105,.08);font-family:var(--fh);
+  font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;
+  color:var(--nn);padding:7px 10px;border-bottom:1px solid rgba(5,150,105,.2);text-align:left}
+table.ptbl tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+table.ptbl tbody tr:hover{background:var(--nnl)}
+table.ptbl tbody td{padding:7px 10px}
+.proj-badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:.63rem;font-weight:700}
+.pb-up{background:rgba(214,58,27,.1);color:var(--c26)}
+.pb-dn{background:rgba(13,148,136,.1);color:var(--green)}
+.pb-st{background:var(--card2);color:var(--text3)}
+
+/* ANIMATIONS */
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+footer{text-align:center;padding:2rem;font-size:.67rem;color:var(--text3);
+  border-top:1px solid var(--border);margin-top:2.5rem}
+
+@media(max-width:1100px){.kpi-g,.g2,.g3{grid-template-columns:1fr!important}}
+@media(max-width:700px){main{padding:1rem}header{padding:0 1rem}}
+
+/* ── FILTRO PROVEEDOR ── */
+.filter-bar{
+  display:flex;align-items:center;gap:10px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:10px 16px;margin-bottom:1.1rem;
+  box-shadow:var(--shadow);position:relative;flex-wrap:wrap;
+}
+.filter-bar-label{
+  font-size:.7rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:1.2px;color:var(--text3);white-space:nowrap;
+}
+.filter-wrap{position:relative;flex:1;min-width:220px}
+.filter-input{
+  width:100%;padding:7px 32px 7px 12px;
+  border:1px solid var(--border2);border-radius:8px;
+  font-family:var(--fh);font-size:.82rem;color:var(--text);
+  background:var(--card2);outline:none;transition:border .15s,box-shadow .15s;
+}
+.filter-input:focus{border-color:var(--c25);box-shadow:0 0 0 3px rgba(22,102,214,.12)}
+.filter-clear{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;color:var(--text3);
+  font-size:1rem;line-height:1;padding:2px;display:none;
+}
+.filter-clear.vis{display:block}
+.filter-dropdown{
+  position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:500;
+  background:var(--card);border:1px solid var(--border2);border-radius:10px;
+  box-shadow:0 8px 32px rgba(30,60,120,.14);max-height:260px;overflow-y:auto;
+  display:none;
+}
+.filter-dropdown.open{display:block}
+.filter-opt{
+  padding:8px 14px;font-size:.8rem;cursor:pointer;color:var(--text);
+  transition:background .1s;border-bottom:1px solid var(--border);
+}
+.filter-opt:last-child{border-bottom:none}
+.filter-opt:hover,.filter-opt.sel{background:var(--c25l);color:var(--c25);font-weight:600}
+.filter-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--c25l);border:1px solid rgba(22,102,214,.3);
+  color:var(--c25);border-radius:20px;padding:3px 10px;font-size:.75rem;font-weight:600;
+}
+.filter-tag button{background:none;border:none;cursor:pointer;color:var(--c25);font-size:.9rem;line-height:1;padding:0}
+.filter-badge{
+  background:var(--c25);color:#fff;border-radius:20px;
+  padding:2px 9px;font-size:.68rem;font-weight:700;white-space:nowrap;
+}
+.filter-reset{
+  background:none;border:1px solid var(--border2);border-radius:8px;
+  padding:6px 12px;font-size:.75rem;color:var(--text3);cursor:pointer;
+  font-family:var(--fh);transition:all .15s;white-space:nowrap;
+}
+.filter-reset:hover{border-color:var(--c26);color:var(--c26)}
+.filtered-note{
+  display:none;align-items:center;gap:7px;font-size:.72rem;
+  color:var(--amber);background:var(--amberl);
+  border:1px solid rgba(217,119,6,.25);border-radius:8px;
+  padding:4px 11px;font-weight:600;white-space:nowrap;
+}
+.filtered-note.on{display:flex}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-box">⛏</div>
+    <div>
+      <div class="logo-name">OC <span>Analytics</span></div>
+      <div class="logo-sub">Panel Ejecutivo · Órdenes de Compra</div>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <span class="tag-info" id="tag26">⚠ 2026: Ene–Mar completo · Abr parcial al 09/04/2026</span>
+    <div class="live"><div class="dot"></div>Actualizado Abr 2026</div>
+    <div class="ytog">
+      <button class="yb a25" onclick="setYear(2025)">2025</button>
+      <button class="yb"     onclick="setYear(2026)">2026</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- FILTRO PROVEEDOR -->
+  <div class="filter-bar" id="filter-bar">
+    <span class="filter-bar-label">🔍 Filtrar por proveedor</span>
+    <div class="filter-wrap" id="filter-wrap">
+      <input class="filter-input" id="filter-input" type="text"
+             placeholder="Buscar proveedor…" autocomplete="off"
+             oninput="onFilterInput(this.value)"
+             onfocus="openDropdown()"
+             onblur="setTimeout(closeDropdown,180)">
+      <button class="filter-clear" id="filter-clear" onclick="clearFilter()">✕</button>
+      <div class="filter-dropdown" id="filter-dropdown"></div>
+    </div>
+    <div id="filter-tag-area"></div>
+    <span class="filtered-note" id="filtered-note">⚡ Filtrando datos</span>
+    <button class="filter-reset" onclick="clearFilter()">Mostrar todos</button>
+  </div>
+
+
+  <!-- KPI -->
+  <div class="sh"><div class="sn sn-b" id="sn-kpi">⬡</div>
+    <div class="st">Indicadores Clave</div><div class="sl"></div>
+    <span class="ytag yt25" id="kpi-tag">2025</span></div>
+  <div class="banner" id="banner26">
+    ℹ <strong>Año 2026:</strong>&nbsp; Datos Ene–Mar completos · Abril parcial al 09/04/2026. Los gráficos muestran los meses disponibles.
+  </div>
+  <div class="kpi-g" id="kpi-row"></div>
+
+  <!-- TENDENCIAS -->
+  <div class="sh"><div class="sn sn-n">01</div>
+    <div class="st">Tendencias Mensuales</div><div class="sl"></div></div>
+  <div class="g2">
+    <div class="cc">
+      <div class="cc-t"><span class="pip" id="pip-cm"></span>Costo Total de OC por Mes</div>
+      <div class="cc-s" id="sub-cm"></div>
+      <canvas id="ch-costo" height="200"></canvas>
+    </div>
+    <div class="cc">
+      <div class="cc-t"><span class="pip" style="background:var(--amber)"></span>Cantidad de OC Únicas por Mes</div>
+      <div class="cc-s" id="sub-oc"></div>
+      <canvas id="ch-oc" height="200"></canvas>
+    </div>
+  </div>
+
+  <!-- TOP 15 PROV -->
+  <div class="sh"><div class="sn sn-n">02</div>
+    <div class="st">Top 15 Proveedores por Costo Total</div><div class="sl"></div></div>
+  <div class="g1"><div class="cc">
+    <div class="cc-t"><span class="pip" style="background:var(--purple)"></span>Ranking Proveedores — Mayor → Menor</div>
+    <div class="cc-s">Barras apiladas por mes · hover para ver desglose + total YTD</div>
+    <canvas id="ch-t15" height="155"></canvas>
+  </div></div>
+
+  <!-- PROV MENSUAL -->
+  <div class="sh"><div class="sn sn-n">03</div>
+    <div class="st">Evolución Mensual Top 10 Proveedores</div><div class="sl"></div></div>
+  <div class="g1"><div class="cc">
+    <div class="cc-t"><span class="pip" style="background:var(--green)"></span>Costo mensual por proveedor</div>
+    <div class="cc-s" id="sub-pm"></div>
+    <canvas id="ch-pm" height="195"></canvas>
+  </div></div>
+
+  <!-- HEATMAP PROV -->
+  <div class="sh"><div class="sn sn-n">04</div>
+    <div class="st">Heatmap — Proveedor × Mes</div><div class="sl"></div></div>
+  <div class="g1"><div class="cc">
+    <div class="cc-t"><span class="pip" style="background:var(--amber)"></span>Intensidad de Gasto por Proveedor (MM$)</div>
+    <div class="cc-s">Top 15 proveedores · valores en millones de pesos</div>
+    <div id="hm-prov"></div>
+  </div></div>
+
+  <!-- CENTROS COSTO -->
+  <div class="sh"><div class="sn sn-n">05</div>
+    <div class="st">Centros de Costo</div><div class="sl"></div></div>
+  <div class="g2">
+    <div class="cc">
+      <div class="cc-t"><span class="pip" style="background:var(--c26)"></span>Top 10 Centros de Costo</div>
+      <div class="cc-s">Costo total · mayor a menor</div>
+      <canvas id="ch-cc10" height="240"></canvas>
+    </div>
+    <div class="cc">
+      <div class="cc-t"><span class="pip" style="background:var(--amber)"></span>Heatmap Centro de Costo × Mes (MM$)</div>
+      <div class="cc-s">Distribución mensual por centro de costo</div>
+      <div id="hm-cc"></div>
+    </div>
+  </div>
+
+  <!-- CATEGORÍAS -->
+  <div class="sh"><div class="sn sn-n">06</div>
+    <div class="st">Análisis por Categoría / Producto</div><div class="sl"></div></div>
+  <div class="g2">
+    <div class="cc">
+      <div class="cc-t"><span class="pip" style="background:var(--c25)"></span>Top 12 Categorías por Costo Total</div>
+      <div class="cc-s">Mayor a menor · millones $</div>
+      <canvas id="ch-catc" height="250"></canvas>
+    </div>
+    <div class="cc">
+      <div class="cc-t"><span class="pip" style="background:var(--green)"></span>Top 12 Categorías por Cantidad</div>
+      <div class="cc-s">Unidades totales · mayor a menor</div>
+      <canvas id="ch-catq" height="250"></canvas>
+    </div>
+  </div>
+
+  <!-- BUBBLE -->
+  <div class="sh"><div class="sn sn-n">07</div>
+    <div class="st">Cantidad vs Costo por Categoría / Proveedor</div><div class="sl"></div></div>
+  <div class="g1"><div class="cc">
+    <div class="cc-t"><span class="pip" style="background:var(--purple)"></span>Dispersión — Cantidad vs Costo</div>
+    <div class="cc-s">Burbuja proporcional al costo · colores por proveedor · ordenado mayor→menor</div>
+    <canvas id="ch-bub" height="215"></canvas>
+  </div></div>
+
+  <!-- TOP 30 TABLE -->
+  <div class="sh"><div class="sn sn-n">08</div>
+    <div class="st">Top 30 Proveedores — Tabla Resumen</div><div class="sl"></div></div>
+  <div class="cc">
+    <div class="cc-t"><span class="pip" style="background:var(--amber)"></span>Mayor → Menor por Costo Total · Click encabezado para ordenar</div>
+    <div class="cc-s">Incluye barra de proporción relativa</div>
+    <div class="tw"><div id="tbl-t30"></div></div>
+  </div>
+
+  <!-- ═══ NN PROJECTION SECTION ═══ -->
+  <div class="sh" style="margin-top:2.5rem">
+    <div class="sn sn-g">🧠</div>
+    <div class="st">Proyección de Gasto — Red Neuronal (May–Dic 2026)</div>
+    <div class="sl"></div>
+    <span class="ytag ytnn">LSTM · TensorFlow.js</span>
+  </div>
+
+  <div class="nn-status" id="nn-status">
+    <div class="nn-spinner"></div>
+    <span id="nn-msg">Inicializando modelo LSTM · Cargando datos históricos 2025 + 2026…</span>
+  </div>
+  <p class="nn-note" id="nn-note" style="display:none">
+    ⚙ Metodología: Serie temporal mensual 2025 (12 meses) + 2026 Ene–Abr (16 puntos). 
+    Corrección de peaks: valores > μ + 1.8σ se suavizan con media ponderada del período adyacente antes del entrenamiento.
+    Red: LSTM 16→12 neuronas, inicializador glorotUniform, dropout 0.15, 300 épocas, optimizador Adam.
+  </p>
+
+  <div class="g2" id="nn-charts" style="display:none">
+    <div class="proj-card">
+      <div class="cc-t"><span class="pip" style="background:var(--nn)"></span>Proyección Total — Costo Mensual May–Dic 2026</div>
+      <div class="cc-s">Real 2025 · Real 2026 Ene–Abr · Proyectado May–Dic 2026 (LSTM)</div>
+      <canvas id="ch-nn-total" height="210"></canvas>
+    </div>
+    <div class="proj-card">
+      <div class="cc-t"><span class="pip" style="background:var(--purple)"></span>Proyección por Proveedor Top 5 (Abr–Dic 2026)</div>
+      <div class="cc-s">Línea punteada = proyección LSTM · línea sólida = real</div>
+      <canvas id="ch-nn-prov" height="210"></canvas>
+    </div>
+  </div>
+
+  <div class="proj-card" id="nn-table-card" style="display:none;margin-top:1.1rem">
+    <div class="cc-t"><span class="pip" style="background:var(--nn)"></span>Tabla Proyección — Costo Total Mensual May–Dic 2026</div>
+    <div class="cc-s">Comparativa con mismo período 2025 · variación estimada (desde Mayo 2026)</div>
+    <div class="proj-tbl-wrap"><div id="nn-tbl"></div></div>
+  </div>
+  <!-- ═══ NN QTY PROJECTION SECTION ═══ -->
+  <div class="sh" style="margin-top:2rem">
+    <div class="sn sn-g">📦</div>
+    <div class="st">Proyección de Cantidades — OC y Unidades May–Dic 2026</div>
+    <div class="sl"></div>
+    <span class="ytag ytnn">LSTM · TF.js</span>
+  </div>
+  <div class="nn-status" id="nn-status-qty">
+    <div class="nn-spinner"></div>
+    <span id="nn-msg-qty">En espera del modelo de costo…</span>
+  </div>
+  <div class="g2" id="nn-qty-charts" style="display:none">
+    <div class="proj-card">
+      <div class="cc-t"><span class="pip" style="background:#7c3aed"></span>Proyección OC Únicas — May–Dic 2026</div>
+      <div class="cc-s">Línea sólida = real · punteada = LSTM proyectado · línea ámbar = promedio 2025</div>
+      <canvas id="ch-nn-oc" height="210"></canvas>
+    </div>
+    <div class="proj-card">
+      <div class="cc-t"><span class="pip" style="background:#0284c7"></span>Proyección Unidades Totales — May–Dic 2026</div>
+      <div class="cc-s">Línea sólida = real · punteada = LSTM proyectado · línea ámbar = promedio 2025</div>
+      <canvas id="ch-nn-qty" height="210"></canvas>
+    </div>
+  </div>
+  <div class="proj-card" id="nn-qty-table-card" style="display:none;margin-top:1.1rem">
+    <div class="cc-t"><span class="pip" style="background:#7c3aed"></span>Tabla Proyección — OC y Cantidades May–Dic 2026</div>
+    <div class="cc-s">Comparativa con mismo período 2025 · variación estimada (desde Mayo 2026) por la red neuronal</div>
+    <div class="proj-tbl-wrap"><div id="nn-qty-tbl"></div></div>
+  </div>
+
+</main>
+<footer>Panel OC 2025–2026 · Datos Ene 2025 – Abr 2026 (parcial) · Chart.js + TensorFlow.js · Valores en CLP · ⚠ Abril 2026 es mes parcial al 06/04/2026</footer>
+
+<script>
+/* ═══════════════════ EMBEDDED DATA ═══════════════════ */
+const D = {"costo_mensual_2025":{"labels":["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],"values":[2154363100,2072804291,1466863112,1263942372,1075754576,1188354542,1115631829,1227655475,838039286,1340956108,1279441556,2345943719]},"costo_mensual_2026":{"labels":["Ene","Feb","Mar","Abr*"],"values":[1767293329,1600160652,3254403681,361859524]},"cantidad_oc_2025":{"labels":["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],"values":[391,419,499,421,357,333,372,385,359,421,462,577]},"cantidad_oc_2026":{"labels":["Ene","Feb","Mar","Abr*"],"values":[541,474,654,133]},"top15_prov_2025":{"labels":["CIA. DE PETROLEOS DE CHILE CO","SALINAS Y FABRES S.A. ","REFLEX INSTRUMENT SOUTH AMERI","SOCIEDAD DRILL SERVICE LTDA.","Boart Longyear Productos Chil","INNRA SPA","IMPORTACIONES SAI SPA","IMPORTADORA Y COMERCIALIZADOR","FINNING CHILE S.A. ","CGI SOLUCIONES SPA","GREMAQ SPA","COMERCIAL SERPAN LTDA.","COLETTE ALICE DE RAUCOURT ROC","EXPLOTOOLS HERRAMIENTAS PARA ","SIMMARENT SOCIEDAD ANONIMA "],"values":[1267034041,1066281113,809173540,778222670,730727558,676992745,532299049,515737880,417418982,360086702,359358758,340136669,316285000,240019039,236459567]},"top15_prov_2026":{"labels":["CIA. DE PETROLEOS DE CHILE CO","Boart Longyear Productos Chil","IMPORTACIONES SAI SPA","CGI SOLUCIONES SPA","SOCIEDAD DRILL SERVICE LTDA.","REFLEX INSTRUMENT SOUTH AMERI","MINING DRILLING SOLUTIONS LTD","TALLERES LUCAS S.A. ","HEXAGON MINING LIMITADA","IMPORTADORA Y COMERCIALIZADOR","COMERCIAL SERPAN LTDA.","POLYRAM SPA","DISTRIBUIDORA DE PRODUCTOS CA","CHRISTENSEN CHILE S.A. ","INNRA SPA"],"values":[625114476,497526678,406735760,347157331,323147700,294914819,282074880,232277933,231609788,188093020,188001100,143276854,132205927,124267527,116318952]},"costo_prov_mensual_2025":{"labels":["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],"series":{"CIA. DE PETROLEOS DE":[77999607,66083935,167960723,43040649,119325222,141743807,103710738,66491727,97523342,137542504,59683947,185927837],"SALINAS Y FABRES S.A":[1040418465,3616231,3238872,1574483,288785,409773,0,8724489,2805344,1026313,2044181,2134176],"REFLEX INSTRUMENT SO":[85717769,66296005,89261575,70812917,77318922,71249744,77556362,43113712,37911634,45582404,47481796,96870700],"SOCIEDAD DRILL SERVI":[0,165275700,91612100,96831120,41372200,35791600,80682150,60377800,21204800,16224600,13875200,154975400],"Boart Longyear Produ":[51041939,141842515,100470568,15103412,27215000,16115736,25271972,70881904,4618210,80558297,46668787,150939217],"INNRA SPA":[139391809,8481867,2026900,5499178,6172956,42118618,31829017,88774406,25222485,145508486,111798121,70168902],"IMPORTACIONES SAI SP":[310000,0,0,0,0,128025900,25978000,17582600,4792500,138197700,37159800,180252549],"IMPORTADORA Y COMERC":[34178380,70581850,56632950,24197700,29905000,10189820,53548200,37049700,16475700,56435120,46423960,80119500],"FINNING CHILE S.A. ":[1097142,381256200,1682842,4725075,6183846,2706747,5882400,0,3013107,160004,1490254,9221365],"CGI SOLUCIONES SPA":[3469342,19279076,19435066,19525358,19526500,17798243,9816539,17248028,27392040,27412996,44774113,134409399]}},"costo_prov_mensual_2026":{"labels":["Ene","Feb","Mar","Abr*"],"series":{"CIA. DE PETROLEOS DE":[199205496,174646778,180954041,70308161],"Boart Longyear Produ":[109337958,121814928,217645325,48728465],"IMPORTACIONES SAI SP":[130859160,6698500,269178100,0],"CGI SOLUCIONES SPA":[88424726,23971996,223522544,11238065],"SOCIEDAD DRILL SERVI":[57106700,46640000,216355400,3045600],"REFLEX INSTRUMENT SO":[86561009,108298606,90258572,9796632],"MINING DRILLING SOLU":[23394000,74592330,179138550,4950000],"TALLERES LUCAS S.A. ":[45422555,37436430,144987455,4431493],"HEXAGON MINING LIMIT":[0,11587311,220022476,0],"IMPORTADORA Y COMERC":[43642920,77770800,66244300,435000]}},"top10_cc_2025":{"labels":["OPERACIONES","ANTUCOYA AMSA DDH - RC 202","MARICUNGA EMSA DDH 2025","TENIENTE EMSA DDH 2024-202","LOGISTICA","TALLER","CMP-MLC RC 2024 POZOS HIDR","EMSA-CAMPAHUE NW DDH 2025-","PREVENCION","CMP-PLEITO 2025"],"values":[2792699099,2508435746,1993316777,1463869757,1204665938,1173964739,1159695248,648305010,539255534,523551041]},"top10_cc_2026":{"labels":["OPERACIONES","TALLER","ANTUCOYA AMSA DDH - RC 202","PRI EMSA DDH-RC 2026","TENIENTE EMSA DDH 2024-202","EMSA-ENTORNO CERRO COLORAD","MARICUNGA EMSA DDH 2025","PREVENCION","EMSA-CAMPAHUE NW DDH 2025-","EMSA NORTE III CASPANA - P"],"values":[1973289068,721243770,648436705,628149217,456730068,223633571,211193808,211086589,181055835,165595027]},"categoria_costo_2025":{"labels":["CAMION RENAULT C440","COMBUSTIBLE","Bulldozer D8T usado ","BARRA HRQ 3 MTS","BARRA HQ (3 MTS)","BARRA HWT (3 MTS)","BARRA FABER 4.5X6 MT","ARRIENDO Y MANTENCIO","BARRA NRQ","IMPUESTO ESPECIFICO ","CX TROL - SMD (15 KG","ARRIENDO HABITACION "],"values":[1024559899,765401353,381256200,322041336,198258573,190329602,160977000,152506332,147846600,138941126,133830888,130840000]},"categoria_qty_2025":{"labels":["SERVICIO DE REPARACI","COMBUSTIBLE","COPIAS COLOR USO COP","TACO CUADRADO HQ","TACO MEDIA LUNA HQ","COPIAS COLOR USO COP","COPIAS BN USO COPIAS","PETROLEO DIESEL GRAD","GUANTE MECANICO (TEC","BANDEJA METALICA HQ ","BOLSA PLASTICA P/MUE","DESAYUNO"],"values":[345000,86299,55947,27000,19500,15955,14004,13476,11700,11550,10000,9482]},"categoria_costo_2026":{"labels":["COMBUSTIBLE","BARRA HRQ 3 MTS","suministro, instalac","BARRA FABER 4.5X6 MT","BARRA HWT (3 MTS)","BARRA HQ (3 MTS)","ARRIENDO Y MANTENCIO","IMPUESTO ESPECIFICO ","BARRA NQ (3 MTS)","MOTOR DE ROTACION RE","XAN BORE (SC 25 KG)","CLORURO DE POTASIO ("],"values":[394583993,273161960,207289795,198349008,141955380,119687289,106542414,73571780,72728385,69093851,50239010,40120791]},"categoria_qty_2026":{"labels":["BOLSA PLASTICA P/MUE","IMPRESORA","COMBUSTIBLE","BANDEJA METALICA HQ ","BUZO PAPEL (COVERALL","Menú TN ESPECIAL V1-","BOLSA BASURA COLOR R","ESPONJA CUBRE TESTIG","VASOS TERMICOS","CENA","DESAYUNO","GOLILLA PRESION 1/2"],"values":[25000,11374,10976,4000,3500,3001,2600,2400,2100,2097,2018,2000]},"heatmap_prov_2025":{"labels":["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],"rows":[{"label":"CIA. DE PETROLEOS DE C","values":[78.0,66.08,167.96,43.04,119.33,141.74,103.71,66.49,97.52,137.54,59.68,185.93]},{"label":"SALINAS Y FABRES S.A. ","values":[1040.42,3.62,3.24,1.57,0.29,0.41,0.0,8.72,2.81,1.03,2.04,2.13]},{"label":"REFLEX INSTRUMENT SOUT","values":[85.72,66.3,89.26,70.81,77.32,71.25,77.56,43.11,37.91,45.58,47.48,96.87]},{"label":"SOCIEDAD DRILL SERVICE","values":[0.0,165.28,91.61,96.83,41.37,35.79,80.68,60.38,21.2,16.22,13.88,154.98]},{"label":"Boart Longyear Product","values":[51.04,141.84,100.47,15.1,27.22,16.12,25.27,70.88,4.62,80.56,46.67,150.94]},{"label":"INNRA SPA","values":[139.39,8.48,2.03,5.5,6.17,42.12,31.83,88.77,25.22,145.51,111.8,70.17]},{"label":"IMPORTACIONES SAI SPA","values":[0.31,0.0,0.0,0.0,0.0,128.03,25.98,17.58,4.79,138.2,37.16,180.25]},{"label":"IMPORTADORA Y COMERCIA","values":[34.18,70.58,56.63,24.2,29.9,10.19,53.55,37.05,16.48,56.44,46.42,80.12]},{"label":"FINNING CHILE S.A. ","values":[1.1,381.26,1.68,4.73,6.18,2.71,5.88,0.0,3.01,0.16,1.49,9.22]},{"label":"CGI SOLUCIONES SPA","values":[3.47,19.28,19.44,19.53,19.53,17.8,9.82,17.25,27.39,27.41,44.77,134.41]},{"label":"GREMAQ SPA","values":[1.77,9.63,14.75,6.4,9.85,132.83,1.51,4.67,12.3,49.42,19.12,97.14]},{"label":"COMERCIAL SERPAN LTDA.","values":[0.0,12.79,12.5,53.17,25.56,25.7,26.4,34.2,33.45,33.52,34.7,48.16]},{"label":"COLETTE ALICE DE RAUCO","values":[27.96,34.29,31.88,35.97,34.96,35.48,34.14,35.82,29.07,16.72,0.0,0.0]},{"label":"EXPLOTOOLS HERRAMIENTA","values":[22.53,61.92,53.92,0.0,0.0,0.0,0.63,4.7,37.77,28.81,24.38,5.36]},{"label":"SIMMARENT SOCIEDAD ANO","values":[25.0,0.0,0.0,25.69,35.23,25.81,30.63,25.88,25.96,21.69,11.87,8.71]}]},"heatmap_prov_2026":{"labels":["Ene","Feb","Mar","Abr*"],"rows":[{"label":"CIA. DE PETROLEOS DE C","values":[199.21,174.65,180.95,70.31]},{"label":"Boart Longyear Product","values":[109.34,121.81,217.65,48.73]},{"label":"IMPORTACIONES SAI SPA","values":[130.86,6.7,269.18,0.0]},{"label":"CGI SOLUCIONES SPA","values":[88.42,23.97,223.52,11.24]},{"label":"SOCIEDAD DRILL SERVICE","values":[57.11,46.64,216.36,3.05]},{"label":"REFLEX INSTRUMENT SOUT","values":[86.56,108.3,90.26,9.8]},{"label":"MINING DRILLING SOLUTI","values":[23.39,74.59,179.14,4.95]},{"label":"TALLERES LUCAS S.A. ","values":[45.42,37.44,144.99,4.43]},{"label":"HEXAGON MINING LIMITAD","values":[0.0,11.59,220.02,0.0]},{"label":"IMPORTADORA Y COMERCIA","values":[43.64,77.77,66.24,0.44]},{"label":"COMERCIAL SERPAN LTDA.","values":[38.34,62.04,37.73,49.89]},{"label":"POLYRAM SPA","values":[52.03,29.64,61.61,0.0]},{"label":"DISTRIBUIDORA DE PRODU","values":[52.13,33.46,39.29,7.32]},{"label":"CHRISTENSEN CHILE S.A.","values":[15.08,69.95,39.23,0.0]},{"label":"INNRA SPA","values":[15.6,30.61,65.33,4.77]}]},"heatmap_cc_2025":{"labels":["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],"rows":[{"label":"OPERACIONES","values":[263.77,104.99,209.03,49.29,38.02,205.47,207.76,376.1,107.33,344.0,282.44,604.5]},{"label":"ANTUCOYA AMSA DDH - RC 2","values":[10.06,407.57,332.09,302.25,289.98,144.99,190.51,154.35,131.46,160.74,147.81,236.61]},{"label":"MARICUNGA EMSA DDH 2025","values":[127.75,320.54,187.44,306.97,238.12,183.61,151.95,134.36,124.7,84.61,80.63,52.65]},{"label":"TENIENTE EMSA DDH 2024-2","values":[247.01,243.83,228.17,186.1,135.08,48.6,16.92,3.21,1.0,46.44,152.78,154.7]},{"label":"LOGISTICA","values":[1036.55,46.57,18.7,15.74,8.82,16.91,8.49,12.76,13.36,9.67,7.54,9.56]},{"label":"TALLER","values":[104.72,114.83,73.73,157.95,88.27,134.88,98.28,76.32,47.01,47.91,71.15,158.92]},{"label":"CMP-MLC RC 2024 POZOS HI","values":[107.97,115.59,160.3,114.11,144.98,137.19,126.74,94.09,95.61,56.0,7.13,0.0]},{"label":"EMSA-CAMPAHUE NW DDH 202","values":[0.0,0.0,0.0,0.0,0.0,0.0,33.62,103.11,97.59,114.02,103.02,196.94]},{"label":"PREVENCION","values":[28.62,70.51,75.17,10.22,25.38,12.76,62.12,40.94,21.07,58.0,55.5,78.96]},{"label":"CMP-PLEITO 2025","values":[0.0,0.0,0.0,0.0,0.0,11.8,93.77,50.64,62.92,129.19,71.36,103.88]}]},"heatmap_cc_2026":{"labels":["Ene","Feb","Mar","Abr*"],"rows":[{"label":"OPERACIONES","values":[588.17,312.73,1031.7,40.69]},{"label":"TALLER","values":[120.23,178.41,384.0,38.6]},{"label":"ANTUCOYA AMSA DDH - RC 2","values":[151.8,165.25,300.56,30.82]},{"label":"PRI EMSA DDH-RC 2026","values":[108.02,148.12,359.88,12.12]},{"label":"TENIENTE EMSA DDH 2024-2","values":[132.99,122.77,188.04,12.93]},{"label":"EMSA-ENTORNO CERRO COLOR","values":[3.58,63.62,119.16,37.27]},{"label":"MARICUNGA EMSA DDH 2025","values":[70.18,66.84,62.94,11.24]},{"label":"PREVENCION","values":[52.66,85.61,71.0,1.81]},{"label":"EMSA-CAMPAHUE NW DDH 202","values":[123.94,57.11,0.0,0.0]},{"label":"EMSA NORTE III CASPANA -","values":[0.54,79.48,65.59,19.99]}]},"bubble_2025":[{"Categoria":"CAMION RENAULT C440","Proveedor":"SALINAS Y FABRES S.A","Costo":1024559899,"Cantidad":6},{"Categoria":"COMBUSTIBLE","Proveedor":"CIA. DE PETROLEOS DE","Costo":605058993,"Cantidad":80},{"Categoria":"Bulldozer D8T usado ","Proveedor":"FINNING CHILE S.A. ","Costo":381256200,"Cantidad":1},{"Categoria":"BARRA HRQ 3 MTS","Proveedor":"IMPORTACIONES SAI SP","Costo":189741600,"Cantidad":1083},{"Categoria":"BARRA FABER 4.5X6 MT","Proveedor":"SOCIEDAD DRILL SERVI","Costo":160977000,"Cantidad":150},{"Categoria":"BARRA NRQ","Proveedor":"IMPORTACIONES SAI SP","Costo":147846600,"Cantidad":1026},{"Categoria":"IMPUESTO ESPECIFICO ","Proveedor":"CIA. DE PETROLEOS DE","Costo":135981109,"Cantidad":118},{"Categoria":"ARRIENDO HABITACION ","Proveedor":"COLETTE ALICE DE RAU","Costo":130840000,"Cantidad":6542}],"bubble_2026":[{"Categoria":"COMBUSTIBLE","Proveedor":"CIA. DE PETROLEOS DE","Costo":374365811,"Cantidad":45},{"Categoria":"BARRA HRQ 3 MTS","Proveedor":"IMPORTACIONES SAI SP","Costo":259135400,"Cantidad":1452},{"Categoria":"suministro, instalac","Proveedor":"HEXAGON MINING LIMIT","Costo":207289795,"Cantidad":1},{"Categoria":"BARRA FABER 4.5X6 MT","Proveedor":"SOCIEDAD DRILL SERVI","Costo":151567000,"Cantidad":130},{"Categoria":"BARRA HWT (3 MTS)","Proveedor":"IMPORTACIONES SAI SP","Costo":133997500,"Cantidad":455},{"Categoria":"BARRA HQ (3 MTS)","Proveedor":"Boart Longyear Produ","Costo":119687289,"Cantidad":760},{"Categoria":"IMPUESTO ESPECIFICO ","Proveedor":"CIA. DE PETROLEOS DE","Costo":73571780,"Cantidad":46},{"Categoria":"MOTOR DE ROTACION RE","Proveedor":"TALLERES LUCAS S.A. ","Costo":69093851,"Cantidad":9}],"top30_2025":[{"Rank":1,"Proveedor":"CIA. DE PETROLEOS DE CHILE COPEC S.A. ","Costo":1267034041,"Cantidad":16796,"NumOC":178},{"Rank":2,"Proveedor":"SALINAS Y FABRES S.A. ","Costo":1066281113,"Cantidad":392,"NumOC":47},{"Rank":3,"Proveedor":"REFLEX INSTRUMENT SOUTH AMERICA SPA ","Costo":809173540,"Cantidad":4352,"NumOC":113},{"Rank":4,"Proveedor":"SOCIEDAD DRILL SERVICE LTDA.","Costo":778222670,"Cantidad":4684,"NumOC":90},{"Rank":5,"Proveedor":"Boart Longyear Productos Chile Limitada","Costo":730727558,"Cantidad":7930,"NumOC":64},{"Rank":6,"Proveedor":"INNRA SPA","Costo":676992745,"Cantidad":4931,"NumOC":116},{"Rank":7,"Proveedor":"IMPORTACIONES SAI SPA","Costo":532299049,"Cantidad":2897,"NumOC":19},{"Rank":8,"Proveedor":"IMPORTADORA Y COMERCIALIZADORA D Y R  SPA","Costo":515737880,"Cantidad":93246,"NumOC":139},{"Rank":9,"Proveedor":"FINNING CHILE S.A. ","Costo":417418982,"Cantidad":336,"NumOC":28},{"Rank":10,"Proveedor":"CGI SOLUCIONES SPA","Costo":360086702,"Cantidad":58,"NumOC":43},{"Rank":11,"Proveedor":"GREMAQ SPA","Costo":359358758,"Cantidad":317,"NumOC":60},{"Rank":12,"Proveedor":"COMERCIAL SERPAN LTDA.","Costo":340136669,"Cantidad":229,"NumOC":28},{"Rank":13,"Proveedor":"COLETTE ALICE DE RAUCOURT ROCA ","Costo":316285000,"Cantidad":23739,"NumOC":10},{"Rank":14,"Proveedor":"EXPLOTOOLS HERRAMIENTAS PARA EXPLORACION MINERA LIMITADA","Costo":240019039,"Cantidad":5253,"NumOC":46},{"Rank":15,"Proveedor":"SIMMARENT SOCIEDAD ANONIMA ","Costo":236459567,"Cantidad":33,"NumOC":17},{"Rank":16,"Proveedor":"PREMIUM MARKET SPA","Costo":236448760,"Cantidad":36865,"NumOC":15},{"Rank":17,"Proveedor":"MINING DRILLING SOLUTIONS LTDA ","Costo":235938600,"Cantidad":505,"NumOC":54},{"Rank":18,"Proveedor":"HEXAGON MINING LIMITADA","Costo":206292850,"Cantidad":32,"NumOC":4},{"Rank":19,"Proveedor":"TRANSPORTES FA SPA","Costo":206046500,"Cantidad":2360,"NumOC":12},{"Rank":20,"Proveedor":"DISTRIBUIDORA DE PRODUCTOS CARTES SPA","Costo":201874833,"Cantidad":33231,"NumOC":201},{"Rank":21,"Proveedor":"MBI DRILLING PRODUCTS SPA","Costo":187559324,"Cantidad":3513,"NumOC":32},{"Rank":22,"Proveedor":"PATRICIA HAYDEE BAHAMONDES GONZALEZ ","Costo":173800000,"Cantidad":79,"NumOC":16},{"Rank":23,"Proveedor":"QUANTOS CHILE SPA","Costo":169295873,"Cantidad":759,"NumOC":12},{"Rank":24,"Proveedor":"SUMINISTROS MINEROS E INDUSTRIALES WERNER SPA","Costo":153237368,"Cantidad":15538,"NumOC":186},{"Rank":25,"Proveedor":"SOCIEDAD COMERCIAL DE TRANSPORTES Y LOGISTICA F & L SPA","Costo":149412776,"Cantidad":121,"NumOC":62},{"Rank":26,"Proveedor":"DRILLMAX SOLUTIONS SPA","Costo":149063826,"Cantidad":825,"NumOC":1},{"Rank":27,"Proveedor":"TUBOMIN S.A.","Costo":148442633,"Cantidad":3172,"NumOC":18},{"Rank":28,"Proveedor":"DISTRIBUIDORA CUMMINS CHILE S.A. ","Costo":145423390,"Cantidad":1418,"NumOC":58},{"Rank":29,"Proveedor":"DRILL MUD SPA","Costo":142859293,"Cantidad":4389,"NumOC":45},{"Rank":30,"Proveedor":"TALLERES LUCAS S.A. ","Costo":133446384,"Cantidad":144,"NumOC":48}],"top30_2026":[{"Rank":1,"Proveedor":"CIA. DE PETROLEOS DE CHILE COPEC S.A. ","Costo":625114476,"Cantidad":2014,"NumOC":73},{"Rank":2,"Proveedor":"Boart Longyear Productos Chile Limitada","Costo":497526678,"Cantidad":5044,"NumOC":37},{"Rank":3,"Proveedor":"IMPORTACIONES SAI SPA","Costo":406735760,"Cantidad":2209,"NumOC":8},{"Rank":4,"Proveedor":"CGI SOLUCIONES SPA","Costo":347157331,"Cantidad":92,"NumOC":47},{"Rank":5,"Proveedor":"SOCIEDAD DRILL SERVICE LTDA.","Costo":323147700,"Cantidad":585,"NumOC":29},{"Rank":6,"Proveedor":"REFLEX INSTRUMENT SOUTH AMERICA SPA ","Costo":294914819,"Cantidad":2311,"NumOC":34},{"Rank":7,"Proveedor":"MINING DRILLING SOLUTIONS LTDA ","Costo":282074880,"Cantidad":537,"NumOC":35},{"Rank":8,"Proveedor":"TALLERES LUCAS S.A. ","Costo":232277933,"Cantidad":290,"NumOC":45},{"Rank":9,"Proveedor":"HEXAGON MINING LIMITADA","Costo":231609788,"Cantidad":3,"NumOC":3},{"Rank":10,"Proveedor":"IMPORTADORA Y COMERCIALIZADORA D Y R  SPA","Costo":188093020,"Cantidad":31893,"NumOC":40},{"Rank":11,"Proveedor":"COMERCIAL SERPAN LTDA.","Costo":188001100,"Cantidad":126,"NumOC":8},{"Rank":12,"Proveedor":"POLYRAM SPA","Costo":143276854,"Cantidad":1888,"NumOC":13},{"Rank":13,"Proveedor":"DISTRIBUIDORA DE PRODUCTOS CARTES SPA","Costo":132205927,"Cantidad":32231,"NumOC":101},{"Rank":14,"Proveedor":"CHRISTENSEN CHILE S.A. ","Costo":124267527,"Cantidad":1108,"NumOC":11},{"Rank":15,"Proveedor":"INNRA SPA","Costo":116318952,"Cantidad":249,"NumOC":40},{"Rank":16,"Proveedor":"SANTIAGO RAFAEL LARA LARA ","Costo":114550000,"Cantidad":2670,"NumOC":3},{"Rank":17,"Proveedor":"WIXPRO SPA ","Costo":103702332,"Cantidad":1160,"NumOC":22},{"Rank":18,"Proveedor":"MBI DRILLING PRODUCTS SPA","Costo":83398622,"Cantidad":1615,"NumOC":18},{"Rank":19,"Proveedor":"SOCIEDAD GEOMONITOR SPA","Costo":82403009,"Cantidad":1459,"NumOC":14},{"Rank":20,"Proveedor":"SOCIEDAD COMERCIAL DE TRANSPORTES Y LOGISTICA F & L SPA","Costo":81510000,"Cantidad":47,"NumOC":25},{"Rank":21,"Proveedor":"TRANSPORTES FA SPA","Costo":76019800,"Cantidad":764,"NumOC":3},{"Rank":22,"Proveedor":"GREMAQ SPA","Costo":68456590,"Cantidad":33,"NumOC":12},{"Rank":23,"Proveedor":"SERVICIOS DE ARRIENDO DE MAQUINARIAS Y TRANSPORTES SPA","Costo":68093991,"Cantidad":33,"NumOC":20},{"Rank":24,"Proveedor":"SOCIEDAD COMERCIALIZADORA  R&F SPA","Costo":63428799,"Cantidad":6441,"NumOC":39},{"Rank":25,"Proveedor":"SKAVA EQUIPOS Y SUMINISTROS LTDA.","Costo":62789404,"Cantidad":196,"NumOC":15},{"Rank":26,"Proveedor":"ARRENDADORA DE VEHICULOS SOCIEDAD ANONIMA ","Costo":57943185,"Cantidad":9,"NumOC":9},{"Rank":27,"Proveedor":"MC MECANICA INTEGRAL SPA","Costo":50261610,"Cantidad":8,"NumOC":8},{"Rank":28,"Proveedor":"PATRICIA HAYDEE BAHAMONDES GONZALEZ ","Costo":49950000,"Cantidad":27,"NumOC":6},{"Rank":29,"Proveedor":"TECHNOSTEEL S.A ","Costo":46782008,"Cantidad":52,"NumOC":1},{"Rank":30,"Proveedor":"RAUL ENRIQUE YANEZ VELIZ ","Costo":46635835,"Cantidad":9016,"NumOC":3}],"kpi_2025":{"total_costo":17369749972,"total_oc":4996,"total_proveedores":496,"total_lineas":17244,"costo_promedio":1007292,"meses":12},"kpi_2026":{"total_costo":6983717188,"total_oc":1802,"total_proveedores":265,"total_lineas":6105,"costo_promedio":1143934,"meses":4},"oc_mensual_2025":{"labels":["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],"values":[391,419,499,421,357,333,372,385,359,421,462,577]},"oc_mensual_2026":{"labels":["Ene","Feb","Mar","Abr*"],"values":[541,474,654,133]},"qty_sum_2025":[393501,46708,75780,39634,47773,90454,70878,103044,48339,85840,76372,133573],"qty_sum_2026":[95807,47583,71610,15004],"nn_series":{"total_2025":[2154363100,2072804291,1466863112,1263942372,1075754576,1188354542,1115631829,1227655475,838039286,1340956108,1279441556,2345943719],"total_2026_real":[1767293329,1600160652,3254403681,361859524],"prov_2025":{"CIA. DE PE":[77999607,66083935,167960723,43040649,119325222,141743807,103710738,66491727,97523342,137542504,59683947,185927837],"SALINAS Y ":[1040418465,3616231,3238872,1574483,288785,409773,0,8724489,2805344,1026313,2044181,2134176],"REFLEX INS":[85717769,66296005,89261575,70812917,77318922,71249744,77556362,43113712,37911634,45582404,47481796,96870700],"SOCIEDAD D":[0,165275700,91612100,96831120,41372200,35791600,80682150,60377800,21204800,16224600,13875200,154975400]},"prov_2026_real":{"CIA. DE PE":[199205496,174646778,180954041,70308161],"Boart Long":[109337958,121814928,217645325,48728465],"IMPORTACIO":[130859160,6698500,269178100,0],"CGI SOLUCI":[88424726,23971996,223522544,11238065]}}};
+
+/* ═══ GLOBALS ═══ */
+let CY = 2025;
+const CH = {};
+const PAL  = ['#1666d6','#d97706','#0d9488','#7c3aed','#d63a1b','#db2777','#0284c7','#059669','#b45309','#6d28d9'];
+const PAL2 = ['#d63a1b','#d97706','#0d9488','#7c3aed','#1666d6','#db2777','#0284c7','#059669','#b45309','#6d28d9'];
+const MESES_ALL = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+Chart.defaults.color='#94a3b8';
+Chart.defaults.font={family:"'Sora',sans-serif",size:11};
+const GRID={color:'rgba(208,218,234,.6)',drawTicks:false};
+const TIP={backgroundColor:'#1e293b',borderColor:'#334155',borderWidth:1,
+  titleColor:'#f1f5f9',bodyColor:'#cbd5e1',
+  titleFont:{family:"'Sora',sans-serif",size:12,weight:700},
+  bodyFont:{family:"'Sora',sans-serif",size:11},padding:10};
+
+function fmtM(v){if(Math.abs(v)>=1e9)return'$'+(v/1e9).toFixed(2)+'B';if(Math.abs(v)>=1e6)return'$'+(v/1e6).toFixed(1)+'M';return'$'+Math.round(v).toLocaleString('es-CL')}
+function fmtN(v){return Math.round(v).toLocaleString('es-CL')}
+function kill(id){if(CH[id]){CH[id].destroy();delete CH[id]}}
+
+/* ═══ KPI ═══ */
+function renderKPI(yr){
+  const k=D[`kpi_${yr}`];
+  document.getElementById('kpi-tag').textContent=yr;
+  document.getElementById('kpi-tag').className=`ytag ${yr===2025?'yt25':'yt26'}`;
+  document.getElementById('sn-kpi').className=`sn ${yr===2025?'sn-b':'sn-r'}`;
+  const items=[
+    {l:'Costo Total OC',v:fmtM(k.total_costo),s:yr===2026 ? `${k.meses} meses · Abr parcial` : `${k.meses} meses acumulados`,i:'💰'},
+    {l:'OC Únicas',v:fmtN(k.total_oc),s:'Órdenes de compra distintas',i:'📋'},
+    {l:'Proveedores Activos',v:fmtN(k.total_proveedores),s:'Proveedores únicos',i:'🏭'},
+    {l:'Líneas de OC',v:fmtN(k.total_lineas),s:'Total líneas registradas',i:'📑'},
+    {l:'Costo Promedio',v:fmtM(k.costo_promedio),s:'Por línea de OC',i:'📊'}
+  ];
+  document.getElementById('kpi-row').innerHTML=items.map((x,i)=>`
+    <div class="kc" style="animation-delay:${.04+i*.05}s">
+      <div class="kc-ico">${x.i}</div>
+      <div class="kc-l">${x.l}</div>
+      <div class="kc-v">${x.v}</div>
+      <div class="kc-s">${x.s}</div>
+    </div>`).join('');
+}
+
+/* ═══ HEATMAP HELPERS ═══ */
+function heatColor25(v,mx){
+  if(!v||v===0)return{bg:'#f1f5f9',c:'#cbd5e1'};
+  const t=Math.pow(v/mx,.55);
+  // light blue → deep blue
+  const r=Math.round(220-160*t), g=Math.round(233-120*t), b=Math.round(248-30*t);
+  return{bg:`rgb(${r},${g},${b})`,c:t>.55?'#fff':'#1e3a5f'};
+}
+function heatColor26(v,mx){
+  if(!v||v===0)return{bg:'#f1f5f9',c:'#cbd5e1'};
+  const t=Math.pow(v/mx,.55);
+  // light orange → deep red
+  const r=Math.round(253-10*t), g=Math.round(230-160*t), b=Math.round(210-190*t);
+  return{bg:`rgb(${Math.min(253,r)},${Math.max(70,g)},${Math.max(20,b)})`,c:t>.55?'#fff':'#7f1d1d'};
+}
+
+function hmLegend(yr){
+  const col1=yr===2025?'#dbeafe':'#fee2e2';
+  const colM=yr===2025?'#3b82f6':'#f97316';
+  const col2=yr===2025?'#1e40af':'#991b1b';
+  return `<div class="hm-legend">
+    <span class="hm-legend-label">BAJO</span>
+    <div>
+      <div class="hm-grad-bar" style="background:linear-gradient(90deg,${col1},${colM},${col2})"></div>
+      <div class="hm-legend-ticks"><span>0</span><span>Medio</span><span>Máximo</span></div>
+    </div>
+    <span class="hm-legend-label">ALTO</span>
+    <span style="font-size:.62rem;color:#94a3b8;margin-left:8px">· Celda = MM$ · Hover para detalle</span>
+  </div>`;
+}
+
+function renderHM(elId, hmData, yr){
+  const {labels,rows}=hmData;
+  const allV=rows.flatMap(r=>r.values).filter(v=>v>0);
+  const mx=allV.length?Math.max(...allV):1;
+  const hcFn=yr===2025?heatColor25:heatColor26;
+  let h=hmLegend(yr)+`<table class="hm-tab"><thead><tr><th style="text-align:left;min-width:130px">Proveedor/CC</th>`;
+  labels.forEach(l=>{h+=`<th>${l}</th>`});h+=`</tr></thead><tbody>`;
+  rows.forEach(row=>{
+    h+=`<tr><td class="hl" title="${row.label}">${row.label}</td>`;
+    row.values.forEach(v=>{
+      const {bg,c}=hcFn(v,mx);
+      const disp=v>0?(v>=100?Math.round(v):v.toFixed(1)):'–';
+      h+=`<td style="background:${bg};color:${c}" title="${row.label}: ${v>0?v.toFixed(1):'0'} MM$">${disp}</td>`;
+    });h+=`</tr>`;
+  });h+=`</tbody></table>`;
+  document.getElementById(elId).innerHTML=h;
+}
+
+/* ═══ STANDARD CHARTS ═══ */
+function renderCosto(yr){
+  kill('costo');
+  const d=filteredMonthlyCost(yr);
+  const vals=d.values.map(v=>+(v/1e6).toFixed(1));
+  const avg=+(vals.filter(v=>v>0).reduce((a,b)=>a+b,0)/vals.filter(v=>v>0).length).toFixed(1);
+  const avgLine=vals.map(()=>avg);
+  const col=yr===2025?'#1666d6':'#d63a1b';
+  const colA=yr===2025?'rgba(22,102,214,.12)':'rgba(214,58,27,.12)';
+  document.getElementById('pip-cm').style.background=col;
+  document.getElementById('sub-cm').textContent=yr===2025
+    ?`Ene–Dic 2025 · Promedio: ${fmtM(avg*1e6)}/mes`
+    :`Ene–Mar 2026 · Promedio: ${fmtM(avg*1e6)}/mes (datos disponibles)`;
+  const ctx=document.getElementById('ch-costo').getContext('2d');
+  const g=ctx.createLinearGradient(0,0,0,270);g.addColorStop(0,colA);g.addColorStop(1,'rgba(255,255,255,0)');
+  CH['costo']=new Chart(ctx,{type:'bar',data:{labels:d.labels,datasets:[
+    {type:'line',data:vals,borderColor:col,backgroundColor:g,fill:true,
+     pointBackgroundColor:col,pointBorderColor:'#fff',pointBorderWidth:2,
+     pointRadius:5,pointHoverRadius:8,tension:.4,borderWidth:2.5,yAxisID:'y',order:1},
+    {type:'bar',data:vals,backgroundColor:vals.map((_,i)=>{
+      const t=vals[i]/Math.max(...vals);
+      return yr===2025?`rgba(22,102,214,${.15+.45*t})`:`rgba(214,58,27,${.2+.45*t})`;
+    }),borderRadius:7,borderSkipped:false,yAxisID:'y',order:2},
+    {type:'line',label:'Promedio',data:avgLine,borderColor:'#f59e0b',
+     borderDash:[6,4],borderWidth:2,pointRadius:0,pointHoverRadius:0,
+     fill:false,tension:0,yAxisID:'y',order:0}
+  ]},options:{responsive:true,maintainAspectRatio:true,
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{display:true,position:'top',align:'end',labels:{
+        boxWidth:0,padding:0,
+        filter:item=>item.text==='Promedio',
+        generateLabels:chart=>[{text:`── Promedio: ${fmtM(avg*1e6)}`,
+          fillStyle:'transparent',strokeStyle:'#f59e0b',lineWidth:2,
+          lineDash:[6,4],hidden:false,index:2}]
+      }},
+      tooltip:{...TIP,callbacks:{
+        label:c=>c.datasetIndex===2?`Promedio: ${fmtM(c.raw*1e6)}`:`  ${fmtM(c.raw*1e6)}`
+      }}
+    },
+    scales:{x:{grid:GRID,ticks:{color:'#94a3b8'}},y:{grid:GRID,ticks:{color:'#94a3b8',callback:v=>'$'+v+'M'}}}}});
+}
+
+function renderQty(yr){
+  kill('qty');
+  const d=D[`cantidad_oc_${yr}`];
+  const avg=+(d.values.filter(v=>v>0).reduce((a,b)=>a+b,0)/d.values.filter(v=>v>0).length).toFixed(0);
+  const avgLine=d.values.map(()=>avg);
+  const col=yr===2025?'#d97706':'#db2777';
+  const colA=yr===2025?'rgba(217,119,6,.1)':'rgba(219,39,119,.1)';
+  document.getElementById('sub-oc').textContent=yr===2025
+    ?`Ene–Dic 2025 · Promedio: ${avg} OC/mes`
+    :`Ene–Abr 2026 · Promedio: ${avg} OC/mes (Abr parcial)`;
+  const ctx=document.getElementById('ch-oc').getContext('2d');
+  const g=ctx.createLinearGradient(0,0,0,270);g.addColorStop(0,colA);g.addColorStop(1,'rgba(255,255,255,0)');
+  CH['qty']=new Chart(ctx,{type:'line',data:{labels:d.labels,datasets:[
+    {data:d.values,borderColor:col,backgroundColor:g,fill:true,
+     pointBackgroundColor:col,pointBorderColor:'#fff',pointBorderWidth:2,
+     pointRadius:6,pointHoverRadius:9,tension:.4,borderWidth:2.5,order:1},
+    {label:'Promedio',data:avgLine,borderColor:'#f59e0b',
+     borderDash:[6,4],borderWidth:2,pointRadius:0,pointHoverRadius:0,
+     fill:false,tension:0,order:0}
+  ]},options:{responsive:true,maintainAspectRatio:true,
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{display:true,position:'top',align:'end',labels:{
+        filter:item=>item.text==='Promedio',
+        generateLabels:chart=>[{text:`── Promedio: ${avg} OC`,
+          fillStyle:'transparent',strokeStyle:'#f59e0b',lineWidth:2,
+          lineDash:[6,4],hidden:false,index:1}]
+      }},
+      tooltip:{...TIP,callbacks:{
+        label:c=>c.datasetIndex===1?`Promedio: ${avg} OC`:`  ${fmtN(c.raw)} OC`
+      }}
+    },
+    scales:{x:{grid:GRID,ticks:{color:'#94a3b8'}},y:{grid:GRID,beginAtZero:true,ticks:{color:'#94a3b8'}}}}});
+}
+
+function renderTop15(yr){
+  kill('t15');
+  const d=filteredTop15(yr);
+  const monthly=filteredProvMensual(yr);
+  const mLabels=monthly.labels;
+
+  // Paletas por mes — colores distintos por mes (no tonalidades)
+  const PAL25=[
+    '#1666d6','#0d9488','#d97706','#7c3aed',
+    '#059669','#db2777','#0284c7','#b45309',
+    '#6d28d9','#0891b2','#65a30d','#c2410c'
+  ];
+  const PAL26=[
+    '#0d9488','#7c3aed','#d97706','#1666d6',
+    '#059669','#db2777','#0284c7','#b45309',
+    '#6d28d9','#0891b2','#65a30d','#c2410c'
+  ];
+  const palMes=yr===2025?PAL25:PAL26;
+
+  // Construir datasets por mes — un dataset por mes, cada uno con 15 valores (uno por proveedor)
+  // Para cada proveedor top15, buscar su valor mensual en costo_prov_mensual
+  const provNames=d.labels; // top15 ordenados mayor→menor
+
+  // Mapeo nombre top15 → clave en costo_prov_mensual (match parcial)
+  const mesSeriesKeys=Object.keys(monthly.series);
+  function matchKey(label){
+    // buscar la clave más parecida
+    const lLow=label.toLowerCase();
+    return mesSeriesKeys.find(k=>lLow.includes(k.toLowerCase().slice(0,6))||k.toLowerCase().includes(lLow.slice(0,6)))||null;
+  }
+
+  const datasets=mLabels.map((mes,mi)=>({
+    label:mes,
+    data:provNames.map(prov=>{
+      const key=matchKey(prov);
+      if(!key||!monthly.series[key])return 0;
+      return+(monthly.series[key][mi]/1e6).toFixed(2);
+    }),
+    backgroundColor:palMes[mi],
+    borderColor:'rgba(255,255,255,.15)',
+    borderWidth:.5,
+    borderRadius:mi===mLabels.length-1?[0,4,4,0]:0,
+    borderSkipped:false,
+    stack:'ytd'
+  }));
+
+  // Tooltip: mostrar desglose por mes + total YTD
+  CH['t15']=new Chart(document.getElementById('ch-t15'),{type:'bar',
+    data:{
+      labels:provNames.map(l=>l.length>30?l.substr(0,30)+'…':l),
+      datasets
+    },
+    options:{
+      indexAxis:'y',
+      responsive:true,
+      maintainAspectRatio:true,
+      plugins:{
+        legend:{
+          display:true,
+          position:'top',
+          align:'end',
+          labels:{boxWidth:10,boxHeight:10,padding:8,color:'#475569',font:{size:9.5}}
+        },
+        tooltip:{
+          ...TIP,
+          mode:'y',
+          intersect:false,
+          callbacks:{
+            title:items=>{
+              const prov=items[0].label;
+              const total=items.reduce((s,i)=>s+(i.raw||0),0);
+              return `${prov}  ·  YTD: ${fmtM(total*1e6)}`;
+            },
+            label:c=>c.raw>0?`  ${c.dataset.label}: ${fmtM(c.raw*1e6)}`:null,
+            afterBody:()=>null
+          }
+        }
+      },
+      scales:{
+        x:{
+          stacked:true,
+          grid:GRID,
+          ticks:{callback:v=>'$'+v+'M',color:'#94a3b8'}
+        },
+        y:{
+          stacked:true,
+          grid:{display:false},
+          ticks:{color:'#334155',font:{size:10.5}}
+        }
+      }
+    }
+  });
+}
+
+function renderProvM(yr){
+  kill('pm');
+  const raw=filteredProvMensual(yr);
+  const pal=yr===2025?PAL:PAL2;
+  document.getElementById('sub-pm').textContent=yr===2025?'Ene–Dic 2025 · top 10 proveedores':'Ene–Abr 2026 · datos disponibles (Abr parcial)';
+  const ds=Object.keys(raw.series).map((p,i)=>({
+    label:p,data:raw.series[p].map(v=>+(v/1e6).toFixed(2)),
+    borderColor:pal[i%pal.length],backgroundColor:pal[i%pal.length]+'22',
+    pointBackgroundColor:pal[i%pal.length],pointBorderColor:'#fff',pointBorderWidth:1.5,
+    pointRadius:4,pointHoverRadius:7,tension:.4,borderWidth:2,fill:false
+  }));
+  CH['pm']=new Chart(document.getElementById('ch-pm'),{type:'line',data:{labels:raw.labels,datasets:ds},
+    options:{responsive:true,maintainAspectRatio:true,interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:9,padding:8,color:'#475569',font:{size:9.5}}},
+        tooltip:{...TIP,callbacks:{label:c=>`${c.dataset.label}: ${fmtM(c.raw*1e6)}`}}},
+      scales:{x:{grid:GRID,ticks:{color:'#94a3b8'}},y:{grid:GRID,ticks:{callback:v=>'$'+v+'M',color:'#94a3b8'}}}}});
+}
+
+function renderCC10(yr){
+  kill('cc10');
+  const d=D[`top10_cc_${yr}`];
+  CH['cc10']=new Chart(document.getElementById('ch-cc10'),{type:'bar',
+    data:{labels:d.labels.map(l=>l.length>26?l.substr(0,26)+'…':l),datasets:[{
+      data:d.values.map(v=>+(v/1e6).toFixed(1)),
+      backgroundColor:d.values.map((_,i)=>{
+        const t=1-i/d.values.length;
+        return yr===2025?`rgba(124,58,237,${.2+.7*t})`:`rgba(214,58,27,${.2+.7*t})`;
+      }),borderRadius:6,borderSkipped:false
+    }]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>`  ${fmtM(c.raw*1e6)}`}}},
+      scales:{x:{grid:GRID,ticks:{callback:v=>'$'+v+'M',color:'#94a3b8'}},
+              y:{grid:{display:false},ticks:{color:'#334155',font:{size:10}}}}}});
+}
+
+function renderCatC(yr){
+  kill('catc');
+  const d=D[`categoria_costo_${yr}`];
+  CH['catc']=new Chart(document.getElementById('ch-catc'),{type:'doughnut',
+    data:{labels:d.labels,datasets:[{
+      data:d.values.map(v=>+(v/1e6).toFixed(1)),
+      backgroundColor:PAL,borderColor:'#fff',borderWidth:2.5,hoverOffset:10
+    }]},options:{responsive:true,maintainAspectRatio:true,cutout:'60%',
+      plugins:{
+        legend:{position:'right',labels:{boxWidth:9,padding:7,color:'#475569',font:{size:9.5}}},
+        tooltip:{...TIP,callbacks:{label:c=>`${c.label}: ${fmtM(c.raw*1e6)}`}}}}});
+}
+
+function renderCatQ(yr){
+  kill('catq');
+  const d=D[`categoria_qty_${yr}`];
+  CH['catq']=new Chart(document.getElementById('ch-catq'),{type:'bar',
+    data:{labels:d.labels,datasets:[{
+      data:d.values,
+      backgroundColor:d.values.map((_,i)=>PAL[i%PAL.length]+'cc'),
+      borderRadius:7,borderSkipped:false
+    }]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>`  ${fmtN(c.raw)} unid.`}}},
+      scales:{x:{grid:GRID,ticks:{color:'#94a3b8',callback:v=>fmtN(v)}},
+              y:{grid:{display:false},ticks:{color:'#334155',font:{size:10.5}}}}}});
+}
+
+function renderBubble(yr){
+  kill('bub');
+  const raw=filteredBubble(yr); if(!raw.length){kill('bub');return;}
+  const maxC=Math.max(...raw.map(r=>r.Costo));
+  const pal=yr===2025?PAL:PAL2;
+  const provs=[...new Set(raw.map(r=>r.Proveedor))];
+  const ds=provs.map((p,i)=>({
+    label:p,
+    data:raw.filter(r=>r.Proveedor===p).map(r=>({x:r.Cantidad,y:+(r.Costo/1e6).toFixed(1),r:Math.max(7,(r.Costo/maxC)*50),cat:r.Categoria})),
+    backgroundColor:pal[i%pal.length]+'88',borderColor:pal[i%pal.length],borderWidth:1.5
+  }));
+  CH['bub']=new Chart(document.getElementById('ch-bub'),{type:'bubble',data:{datasets:ds},
+    options:{responsive:true,maintainAspectRatio:true,
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:9,padding:7,color:'#475569',font:{size:9.5}}},
+        tooltip:{...TIP,callbacks:{title:i=>`Cat: ${i[0].raw.cat}`,
+          label:i=>[`Prov: ${i.dataset.label}`,`Cantidad: ${fmtN(i.raw.x)}`,`Costo: ${fmtM(i.raw.y*1e6)}`]}}},
+      scales:{x:{grid:GRID,title:{display:true,text:'Cantidad',color:'#94a3b8'},ticks:{color:'#94a3b8',callback:v=>fmtN(v)}},
+              y:{grid:GRID,title:{display:true,text:'Costo MM$',color:'#94a3b8'},ticks:{color:'#94a3b8',callback:v=>'$'+v+'M'}}}}});
+}
+
+function renderT30(yr){
+  const rows=filteredTop30(yr); if(!rows.length){document.getElementById('tbl-t30').innerHTML='<p style="padding:1rem;color:var(--text3)">Sin datos para el proveedor seleccionado.</p>';return;}
+  const maxC=rows[0].Costo;
+  const acol=yr===2025?'#1666d6':'#d63a1b';
+  let h=`<table class="dt"><thead><tr>
+    <th style="width:38px">#</th>
+    <th onclick="sortT(ev,'Proveedor',${yr})">Proveedor ↕</th>
+    <th onclick="sortT(event,'Costo',${yr})">Costo Total ↕</th>
+    <th onclick="sortT(event,'Cantidad',${yr})">Cantidad ↕</th>
+    <th onclick="sortT(event,'NumOC',${yr})" style="text-align:center">N°OC ↕</th>
+  </tr></thead><tbody>`;
+  rows.forEach(r=>{
+    const rc=r.Rank===1?'r1':r.Rank===2?'r2':r.Rank===3?'r3':'rn';
+    const pct=(r.Costo/maxC*100).toFixed(1);
+    h+=`<tr>
+      <td><span class="rk ${rc}">${r.Rank}</span></td>
+      <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1e293b">${r.Proveedor}</td>
+      <td><div class="bl"><span style="font-family:var(--fm);font-weight:600;color:#1e293b;min-width:78px">${fmtM(r.Costo)}</span>
+        <div class="bt"><div class="bf" style="width:${pct}%;background:${acol}88"></div></div></div></td>
+      <td style="color:#64748b;font-family:var(--fm)">${fmtN(r.Cantidad)}</td>
+      <td style="color:#64748b;text-align:center;font-family:var(--fm)">${r.NumOC}</td>
+    </tr>`;
+  });h+=`</tbody></table>`;
+  document.getElementById('tbl-t30').innerHTML=h;
+}
+const _td={};
+function sortT(ev,col,yr){
+  const rows=[...D[`top30_${yr}`]];
+  _td[col]=!_td[col];
+  rows.sort((a,b)=>_td[col]?b[col]>a[col]?1:-1:a[col]>b[col]?1:-1);
+  rows.forEach((r,i)=>r.Rank=i+1);
+  const acol=yr===2025?'#1666d6':'#d63a1b';
+  const maxC=Math.max(...rows.map(r=>r.Costo));
+  document.querySelector('#tbl-t30 tbody').innerHTML=rows.map(r=>{
+    const rc=r.Rank===1?'r1':r.Rank===2?'r2':r.Rank===3?'r3':'rn';
+    const pct=(r.Costo/maxC*100).toFixed(1);
+    return`<tr>
+      <td><span class="rk ${rc}">${r.Rank}</span></td>
+      <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1e293b">${r.Proveedor}</td>
+      <td><div class="bl"><span style="font-family:var(--fm);font-weight:600;color:#1e293b;min-width:78px">${fmtM(r.Costo)}</span>
+        <div class="bt"><div class="bf" style="width:${pct}%;background:${acol}88"></div></div></div></td>
+      <td style="color:#64748b;font-family:var(--fm)">${fmtN(r.Cantidad)}</td>
+      <td style="color:#64748b;text-align:center;font-family:var(--fm)">${r.NumOC}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ════════════════════════════════════════
+   NEURAL NETWORK PROJECTION (TF.js LSTM)
+════════════════════════════════════════ */
+const MESES_LABEL=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const MESES_FULL=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+function setNNStatus(msg){document.getElementById('nn-msg').textContent=msg}
+
+/* Peak smoothing: replace values > mu + 1.8*sigma with weighted average of neighbors */
+function smoothPeaks(series){
+  const s=[...series];
+  const n=s.length;
+  const mu=s.reduce((a,b)=>a+b,0)/n;
+  const sigma=Math.sqrt(s.map(v=>(v-mu)**2).reduce((a,b)=>a+b,0)/n);
+  const thr=mu+1.8*sigma;
+  for(let i=0;i<n;i++){
+    if(s[i]>thr){
+      const prev=i>0?s[i-1]:s[i+1]||mu;
+      const next=i<n-1?s[i+1]:s[i-1]||mu;
+      // weighted blend: 40% peak, 30% prev, 30% next
+      s[i]=0.4*s[i]+0.3*prev+0.3*next;
+    }
+  }
+  return s;
+}
+
+/* Min-max normalize */
+function normalize(arr){
+  const mn=Math.min(...arr), mx=Math.max(...arr);
+  const rng=mx-mn||1;
+  return{norm:arr.map(v=>(v-mn)/rng),mn,mx,rng};
+}
+function denorm(v,mn,rng){return v*rng+mn}
+
+/* Build sequences for LSTM: window size w */
+function makeSeqs(arr,w){
+  const X=[],y=[];
+  for(let i=w;i<arr.length;i++){X.push(arr.slice(i-w,i));y.push(arr[i])}
+  return{X,y};
+}
+
+async function runNNProjection(){
+  try{
+    await tf.ready();
+    const ser=D.nn_series;
+    setNNStatus('Aplicando corrección de peaks (inicio de proyectos)…');
+    await new Promise(r=>setTimeout(r,80));
+
+    // Build full series: 2025 (12) + 2026 real (3) = 15 points
+    const raw=[...ser.total_2025,...ser.total_2026_real];
+    const smoothed=smoothPeaks(raw);
+    const {norm,mn,rng}=normalize(smoothed);
+
+    const W=3; // window size
+    const {X,y}=makeSeqs(norm,W);
+
+    setNNStatus(`Entrenando red LSTM (${X.length} secuencias · ventana=${W}) — por favor espere…`);
+    await new Promise(r=>setTimeout(r,100));
+
+    // Build LSTM model
+    const model=tf.sequential();
+    model.add(tf.layers.lstm({units:16,returnSequences:true,inputShape:[W,1],dropout:.15,recurrentDropout:.1,kernelInitializer:'glorotUniform',recurrentInitializer:'glorotUniform'}));
+    model.add(tf.layers.lstm({units:12,returnSequences:false,dropout:.15,kernelInitializer:'glorotUniform',recurrentInitializer:'glorotUniform'}));
+    model.add(tf.layers.dense({units:1}));
+    model.compile({optimizer:tf.train.adam(0.01),loss:'meanSquaredError'});
+
+    const xTensor=tf.tensor3d(X.map(seq=>seq.map(v=>[v])));
+    const yTensor=tf.tensor2d(y.map(v=>[v]));
+
+    // Train
+    await model.fit(xTensor,yTensor,{
+      epochs:300,batchSize:Math.min(4,X.length),
+      shuffle:true,verbose:0,
+      callbacks:{onEpochEnd:async(ep)=>{
+        if(ep%60===0)setNNStatus(`Entrenando LSTM · época ${ep}/300…`);
+        await tf.nextFrame();
+      }}
+    });
+
+    setNNStatus('Proyectando Abr–Dic 2026…');
+    await new Promise(r=>setTimeout(r,60));
+
+    // Predict next 9 months (Apr-Dec 2026)
+    let lastSeq=[...norm.slice(-W)];
+    const projNorm=[];
+    for(let i=0;i<9;i++){
+      const inp=tf.tensor3d([lastSeq.map(v=>[v])]);
+      const pred=model.predict(inp);
+      const pv=Math.max(0,Math.min(1,(await pred.data())[0]));
+      projNorm.push(pv);
+      lastSeq=[...lastSeq.slice(1),pv];
+      inp.dispose();pred.dispose();
+    }
+    const projected=projNorm.map(v=>denorm(v,mn,rng));
+
+    // Cleanup tensors
+    xTensor.dispose();yTensor.dispose();model.dispose();
+
+    setNNStatus('✓ Proyección completada — Red LSTM entrenada · corrección de peaks aplicada');
+    document.getElementById('nn-status').classList.add('nn-done');
+    document.getElementById('nn-note').style.display='block';
+
+    // Show charts
+    document.getElementById('nn-charts').style.display='grid';
+    document.getElementById('nn-table-card').style.display='block';
+
+    renderNNTotal(projected);
+    renderNNProv(projected);
+    renderNNTable(projected);
+
+  }catch(err){
+    console.error(err);
+    setNNStatus('⚠ Error en TF.js: '+err.message+'. Usando proyección estadística…');
+    // Fallback: seasonal projection
+    const raw=[...D.nn_series.total_2025,...D.nn_series.total_2026_real];
+    const avg25=D.nn_series.total_2025.reduce((a,b)=>a+b,0)/12;
+    const projected=[4,5,6,7,8,9,10,11,12].map(m=>{
+      const s25=D.nn_series.total_2025[m-1];
+      const ratio=s25/avg25;
+      return avg25*ratio*0.92;
+    });
+    document.getElementById('nn-status').textContent='⚠ Proyección estadística (fallback)';
+    document.getElementById('nn-charts').style.display='grid';
+    document.getElementById('nn-table-card').style.display='block';
+    renderNNTotal(projected);
+    renderNNProv(projected);
+    renderNNTable(projected);
+  }
+}
+
+function renderNNTotal(projected){
+  kill('nn-total');
+  const real25=D.nn_series.total_2025.map(v=>+(v/1e6).toFixed(1));
+  const real26=[null,null,null,...D.nn_series.total_2026_real.map(v=>+(v/1e6).toFixed(1)),...Array(9).fill(null)].slice(0,12);
+  const proj26=[null,null,null,...projected.map(v=>+(v/1e6).toFixed(1))];
+  const labels=[...MESES_LABEL.map(m=>m+' 25'),...MESES_LABEL.slice(3).map(m=>m+' 26')];
+  // full 2025 + Apr-Dec 26
+  const x25=real25;
+  const x26r=D.nn_series.total_2026_real.map(v=>+(v/1e6).toFixed(1));
+  const x26p=projected.map(v=>+(v/1e6).toFixed(1));
+  const allLabels=[...MESES_LABEL.map(m=>m+" '25"),...['Ene','Feb','Mar'].map(m=>m+" '26"),...['Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'].map(m=>m+" '26")];
+  const d25=[...x25,...Array(12).fill(null)];
+  const d26r=[...Array(12).fill(null),...x26r,...Array(9).fill(null)];
+  const d26p=[...Array(12).fill(null),...Array(3).fill(null),...x26p];
+  // connect line at Mar26
+  const dconn=[...Array(12).fill(null),...Array(2).fill(null),x26r[2],x26p[0],...Array(8).fill(null)];
+
+  CH['nn-total']=new Chart(document.getElementById('ch-nn-total'),{
+    type:'line',
+    data:{labels:allLabels,datasets:[
+      {label:'Real 2025',data:d25,borderColor:'#1666d6',backgroundColor:'rgba(22,102,214,.08)',
+       fill:true,pointRadius:3,pointBackgroundColor:'#1666d6',tension:.4,borderWidth:2},
+      {label:'Real 2026',data:d26r,borderColor:'#d63a1b',backgroundColor:'transparent',
+       fill:false,pointRadius:5,pointBackgroundColor:'#d63a1b',pointBorderColor:'#fff',pointBorderWidth:1.5,tension:.4,borderWidth:2.5},
+      {label:'Proyectado 2026 (LSTM)',data:d26p,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.08)',
+       fill:true,pointRadius:4,pointBackgroundColor:'#059669',pointBorderColor:'#fff',pointBorderWidth:1.5,
+       borderDash:[5,4],tension:.4,borderWidth:2.5}
+    ]},
+    options:{responsive:true,maintainAspectRatio:true,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:9,padding:8,color:'#475569',font:{size:10}}},
+        tooltip:{...TIP,callbacks:{label:c=>c.raw!==null?`${c.dataset.label}: ${fmtM(c.raw*1e6)}`:null}}},
+      scales:{
+        x:{grid:GRID,ticks:{color:'#94a3b8',font:{size:9},maxRotation:45}},
+        y:{grid:GRID,ticks:{callback:v=>'$'+v+'M',color:'#94a3b8'}}}
+    }
+  });
+}
+
+function renderNNProv(projected){
+  kill('nn-prov');
+  // Scale projected by each provider's share in 2026 real vs 2025 total share
+  const provs=Object.keys(D.nn_series.prov_2025).slice(0,5);
+  const total2025=D.nn_series.total_2025.reduce((a,b)=>a+b,0);
+  const labels=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const ds=provs.map((p,i)=>{
+    const share25=D.nn_series.prov_2025[p].reduce((a,b)=>a+b,0)/total2025;
+    const pReal=D.nn_series.prov_2026_real[p]||[0,0,0];
+    const pProj=projected.map(v=>v*share25*0.95);
+    const full=[null,null,null,...pReal.map(v=>+(v/1e6).toFixed(2)),...pReal.map(_=>null)];
+    const proj=[null,null,null,...Array(3).fill(null),...pProj.map(v=>+(v/1e6).toFixed(2))];
+    return[
+      {label:`${p} (real)`,data:full,borderColor:PAL[i],backgroundColor:'transparent',
+       fill:false,pointRadius:4,pointBackgroundColor:PAL[i],tension:.4,borderWidth:2},
+      {label:`${p} (proy)`,data:proj,borderColor:PAL[i],backgroundColor:PAL[i]+'15',
+       fill:true,pointRadius:3,pointBackgroundColor:PAL[i],borderDash:[4,3],tension:.4,borderWidth:1.5}
+    ];
+  }).flat();
+
+  CH['nn-prov']=new Chart(document.getElementById('ch-nn-prov'),{
+    type:'line',data:{labels:['Ene 26','Feb 26','Mar 26','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+      datasets:ds.map(d=>({...d,data:d.data.slice(12)}))},
+    options:{responsive:true,maintainAspectRatio:true,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:8,padding:6,color:'#475569',font:{size:9},
+          filter:item=>!item.text.includes('(proy)')||item.datasetIndex<4}},
+        tooltip:{...TIP,callbacks:{label:c=>c.raw!==null?`${c.dataset.label}: ${fmtM(c.raw*1e6)}`:null}}},
+      scales:{
+        x:{grid:GRID,ticks:{color:'#94a3b8',font:{size:10}}},
+        y:{grid:GRID,ticks:{callback:v=>'$'+v+'M',color:'#94a3b8'}}}}
+  });
+}
+
+function renderNNTable(projected){
+  const real25=D.nn_series.total_2025.slice(3);
+  const MESES_ABR=['Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const total25=real25.reduce((a,b)=>a+b,0);
+  const totalProj=projected.reduce((a,b)=>a+b,0);
+  let h=`<table class="ptbl"><thead><tr>
+    <th>Mes</th><th>Proyección LSTM</th><th>Real 2025 (ref.)</th><th>Variación</th><th>Tendencia</th>
+  </tr></thead><tbody>`;
+  projected.forEach((v,i)=>{
+    const ref=real25[i];
+    const pct=((v-ref)/ref*100).toFixed(1);
+    const up=+pct>5, dn=+pct<-5;
+    const badge=up?'pb-up':dn?'pb-dn':'pb-st';
+    const arrow=up?'↑':dn?'↓':'→';
+    h+=`<tr>
+      <td style="font-weight:600;color:#1e293b">${MESES_FULL[i+3]} 2026</td>
+      <td style="font-family:var(--fm);font-weight:700;color:#059669">${fmtM(v)}</td>
+      <td style="font-family:var(--fm);color:#64748b">${fmtM(ref)}</td>
+      <td><span class="proj-badge ${badge}">${arrow} ${Math.abs(pct)}%</span></td>
+      <td>
+        <div class="bt" style="height:7px;min-width:80px">
+          <div class="bf" style="width:${Math.min(100,(v/Math.max(...projected))*100).toFixed(1)}%;background:${up?'#d63a1b':'#059669'}88"></div>
+        </div>
+      </td>
+    </tr>`;
+  });
+  h+=`<tr style="background:rgba(5,150,105,.06);font-weight:700">
+    <td style="color:#059669">TOTAL PROYECTADO</td>
+    <td style="font-family:var(--fm);color:#059669">${fmtM(totalProj)}</td>
+    <td style="font-family:var(--fm);color:#64748b">${fmtM(total25)}</td>
+    <td><span class="proj-badge ${totalProj>total25?'pb-up':'pb-dn'}">${totalProj>total25?'↑':'↓'} ${Math.abs((totalProj-total25)/total25*100).toFixed(1)}%</span></td>
+    <td></td>
+  </tr>`;
+  h+=`</tbody></table>`;
+  document.getElementById('nn-tbl').innerHTML=h;
+}
+
+/* ════════════════════════════════════════
+   NN QUANTITY PROJECTION (OC + Unidades)
+════════════════════════════════════════ */
+async function runNNQuantity(){
+  const setQ=msg=>{document.getElementById('nn-msg-qty').textContent=msg};
+  try{
+    await tf.ready();
+    setQ('Aplicando corrección de peaks en serie de OC y cantidades…');
+    await new Promise(r=>setTimeout(r,60));
+
+    // ── OC únicas ──
+    const rawOC=[...D.oc_mensual_2025.values,...D.oc_mensual_2026.values]; // 15 pts
+    const smOC=smoothPeaks(rawOC);
+    const {norm:nOC,mn:mnOC,rng:rngOC}=normalize(smOC);
+
+    // ── Cantidades sum ──
+    const rawQty=[...D.qty_sum_2025,...D.qty_sum_2026]; // 15 pts
+    const smQty=smoothPeaks(rawQty);
+    const {norm:nQty,mn:mnQty,rng:rngQty}=normalize(smQty);
+
+    const W=3;
+
+    async function trainAndPredict(normSeries,label){
+      setQ(`Entrenando LSTM para ${label}…`);
+      await new Promise(r=>setTimeout(r,60));
+      const {X,y}=makeSeqs(normSeries,W);
+      if(X.length===0)throw new Error('Sin secuencias suficientes');
+      const m=tf.sequential();
+      m.add(tf.layers.lstm({units:16,returnSequences:true,inputShape:[W,1],dropout:.1,recurrentDropout:.1,kernelInitializer:'glorotUniform',recurrentInitializer:'glorotUniform'}));
+      m.add(tf.layers.lstm({units:8,dropout:.1,kernelInitializer:'glorotUniform',recurrentInitializer:'glorotUniform'}));
+      m.add(tf.layers.dense({units:1}));
+      m.compile({optimizer:tf.train.adam(0.012),loss:'meanSquaredError'});
+      const xT=tf.tensor3d(X.map(s=>s.map(v=>[v])));
+      const yT=tf.tensor2d(y.map(v=>[v]));
+      await m.fit(xT,yT,{epochs:280,batchSize:Math.min(4,X.length),shuffle:true,verbose:0,
+        callbacks:{onEpochEnd:async(ep)=>{if(ep%70===0)setQ(`LSTM ${label} · época ${ep}/280…`);await tf.nextFrame();}}});
+      let last=[...normSeries.slice(-W)];
+      const preds=[];
+      for(let i=0;i<9;i++){
+        const inp=tf.tensor3d([last.map(v=>[v])]);
+        const pv=Math.max(0,Math.min(1,(await m.predict(inp).data())[0]));
+        preds.push(pv);last=[...last.slice(1),pv];inp.dispose();
+      }
+      xT.dispose();yT.dispose();m.dispose();
+      return preds;
+    }
+
+    const predOC_norm=await trainAndPredict(nOC,'OC Únicas');
+    const predQty_norm=await trainAndPredict(nQty,'Unidades');
+
+    const predOC=predOC_norm.map(v=>Math.round(denorm(v,mnOC,rngOC)));
+    const predQty=predQty_norm.map(v=>Math.round(denorm(v,mnQty,rngQty)));
+
+    setQ('✓ Proyección de cantidades completada');
+    document.getElementById('nn-status-qty').classList.add('nn-done');
+    document.getElementById('nn-qty-charts').style.display='grid';
+    document.getElementById('nn-qty-table-card').style.display='block';
+
+    renderNNOC(predOC);
+    renderNNQtySum(predQty);
+    renderNNQtyTable(predOC,predQty);
+
+  }catch(err){
+    console.error(err);
+    // Fallback: seasonal ratio
+    const avg25oc=D.oc_mensual_2025.values.reduce((a,b)=>a+b,0)/12;
+    const predOC=[4,5,6,7,8,9,10,11,12].map(m=>Math.round(D.oc_mensual_2025.values[m-1]*1.05));
+    const avg25qty=D.qty_sum_2025.reduce((a,b)=>a+b,0)/12;
+    const predQty=[5,6,7,8,9,10,11,12].map(m=>Math.round(D.qty_sum_2025[m-1]*0.92));
+    setQ('⚠ Proyección estadística (fallback)');
+    document.getElementById('nn-qty-charts').style.display='grid';
+    document.getElementById('nn-qty-table-card').style.display='block';
+    renderNNOC(predOC);renderNNQtySum(predQty);renderNNQtyTable(predOC,predQty);
+  }
+}
+
+function renderNNOC(predOC){
+  kill('nn-oc');
+  const avg25=Math.round(D.oc_mensual_2025.values.reduce((a,b)=>a+b,0)/12);
+  const all25=[...D.oc_mensual_2025.values,...Array(12).fill(null)];
+  const all26r=[...Array(12).fill(null),...D.oc_mensual_2026.values,...Array(8).fill(null)];
+  const all26p=[...Array(12).fill(null),...Array(4).fill(null),...predOC];
+  const allAvg=[...Array(12).fill(avg25),...predOC.map(()=>avg25),...Array(8).fill(null)]; // stretch avg
+  const allLabels=[...MESES_LABEL.map(m=>m+" '25"),...['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'].map(m=>m+" '26")];
+  // connect real to projected at Abr26
+  const connLine=[...Array(15).fill(null),D.oc_mensual_2026.values[3],predOC[0],...Array(8).fill(null)];
+
+  CH['nn-oc']=new Chart(document.getElementById('ch-nn-oc'),{
+    type:'line',
+    data:{labels:allLabels,datasets:[
+      {label:'Real 2025',data:all25,borderColor:'#7c3aed',backgroundColor:'rgba(124,58,237,.07)',
+       fill:true,pointRadius:3,pointBackgroundColor:'#7c3aed',tension:.4,borderWidth:2},
+      {label:'Real 2026',data:all26r,borderColor:'#d63a1b',
+       fill:false,pointRadius:5,pointBackgroundColor:'#d63a1b',pointBorderColor:'#fff',pointBorderWidth:1.5,tension:.4,borderWidth:2.5},
+      {label:'Proyectado 2026 (LSTM)',data:all26p,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.07)',
+       fill:true,pointRadius:4,pointBackgroundColor:'#059669',pointBorderColor:'#fff',pointBorderWidth:1.5,borderDash:[5,4],tension:.4,borderWidth:2.5},
+      {label:`Promedio 2025 (${avg25})`,data:[...Array(24).fill(avg25)],borderColor:'#f59e0b',
+       borderDash:[6,3],borderWidth:1.5,pointRadius:0,fill:false,tension:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:true,interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:9,padding:8,color:'#475569',font:{size:10}}},
+        tooltip:{...TIP,callbacks:{label:c=>c.raw!==null?`${c.dataset.label}: ${fmtN(c.raw)} OC`:null}}},
+      scales:{
+        x:{grid:GRID,ticks:{color:'#94a3b8',font:{size:9},maxRotation:45}},
+        y:{grid:GRID,beginAtZero:false,ticks:{color:'#94a3b8'}}}}
+  });
+}
+
+function renderNNQtySum(predQty){
+  kill('nn-qty');
+  const avg25=Math.round(D.qty_sum_2025.reduce((a,b)=>a+b,0)/12);
+  const all25=[...D.qty_sum_2025,...Array(12).fill(null)];
+  const all26r=[...Array(12).fill(null),...D.qty_sum_2026,...Array(8).fill(null)];
+  const all26p=[...Array(12).fill(null),...Array(4).fill(null),...predQty];
+  const allLabels=[...MESES_LABEL.map(m=>m+" '25"),...['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'].map(m=>m+" '26")];
+
+  CH['nn-qty']=new Chart(document.getElementById('ch-nn-qty'),{
+    type:'line',
+    data:{labels:allLabels,datasets:[
+      {label:'Real 2025',data:all25,borderColor:'#0284c7',backgroundColor:'rgba(2,132,199,.07)',
+       fill:true,pointRadius:3,pointBackgroundColor:'#0284c7',tension:.4,borderWidth:2},
+      {label:'Real 2026',data:all26r,borderColor:'#d63a1b',
+       fill:false,pointRadius:5,pointBackgroundColor:'#d63a1b',pointBorderColor:'#fff',pointBorderWidth:1.5,tension:.4,borderWidth:2.5},
+      {label:'Proyectado 2026 (LSTM)',data:all26p,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.07)',
+       fill:true,pointRadius:4,pointBackgroundColor:'#059669',pointBorderColor:'#fff',pointBorderWidth:1.5,borderDash:[5,4],tension:.4,borderWidth:2.5},
+      {label:`Promedio 2025 (${fmtN(avg25)} unid.)`,data:[...Array(24).fill(avg25)],borderColor:'#f59e0b',
+       borderDash:[6,3],borderWidth:1.5,pointRadius:0,fill:false,tension:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:true,interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:9,padding:8,color:'#475569',font:{size:10}}},
+        tooltip:{...TIP,callbacks:{label:c=>c.raw!==null?`${c.dataset.label}: ${fmtN(c.raw)} unid.`:null}}},
+      scales:{
+        x:{grid:GRID,ticks:{color:'#94a3b8',font:{size:9},maxRotation:45}},
+        y:{grid:GRID,beginAtZero:false,ticks:{color:'#94a3b8',callback:v=>fmtN(v)}}}}
+  });
+}
+
+function renderNNQtyTable(predOC,predQty){
+  const refOC=D.oc_mensual_2025.values.slice(4);
+  const refQty=D.qty_sum_2025.slice(4);
+  const totalPredOC=predOC.reduce((a,b)=>a+b,0);
+  const totalPredQty=predQty.reduce((a,b)=>a+b,0);
+  const totalRefOC=refOC.reduce((a,b)=>a+b,0);
+  const totalRefQty=refQty.reduce((a,b)=>a+b,0);
+  let h=`<table class="ptbl"><thead><tr>
+    <th>Mes</th>
+    <th>OC Proyectadas</th><th>OC 2025 (ref.)</th><th>Var. OC</th>
+    <th>Unidades Proyectadas</th><th>Unid. 2025 (ref.)</th><th>Var. Unid.</th>
+  </tr></thead><tbody>`;
+  ['Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].forEach((mes,i)=>{
+    const pOC=predOC[i],rOC=refOC[i],pQ=predQty[i],rQ=refQty[i];
+    const pctOC=((pOC-rOC)/rOC*100).toFixed(1);
+    const pctQ=((pQ-rQ)/rQ*100).toFixed(1);
+    const badgeOC=+pctOC>5?'pb-up':+pctOC<-5?'pb-dn':'pb-st';
+    const badgeQ=+pctQ>5?'pb-up':+pctQ<-5?'pb-dn':'pb-st';
+    h+=`<tr>
+      <td style="font-weight:600;color:#1e293b">${mes} 2026</td>
+      <td style="font-family:var(--fm);font-weight:700;color:#7c3aed">${fmtN(pOC)}</td>
+      <td style="font-family:var(--fm);color:#64748b">${fmtN(rOC)}</td>
+      <td><span class="proj-badge ${badgeOC}">${+pctOC>0?'↑':'↓'} ${Math.abs(pctOC)}%</span></td>
+      <td style="font-family:var(--fm);font-weight:700;color:#0284c7">${fmtN(pQ)}</td>
+      <td style="font-family:var(--fm);color:#64748b">${fmtN(rQ)}</td>
+      <td><span class="proj-badge ${badgeQ}">${+pctQ>0?'↑':'↓'} ${Math.abs(pctQ)}%</span></td>
+    </tr>`;
+  });
+  h+=`<tr style="background:rgba(5,150,105,.06);font-weight:700">
+    <td style="color:#059669">TOTAL</td>
+    <td style="font-family:var(--fm);color:#7c3aed">${fmtN(totalPredOC)}</td>
+    <td style="font-family:var(--fm);color:#64748b">${fmtN(totalRefOC)}</td>
+    <td><span class="proj-badge ${totalPredOC>totalRefOC?'pb-up':'pb-dn'}">${totalPredOC>totalRefOC?'↑':'↓'} ${Math.abs((totalPredOC-totalRefOC)/totalRefOC*100).toFixed(1)}%</span></td>
+    <td style="font-family:var(--fm);color:#0284c7">${fmtN(totalPredQty)}</td>
+    <td style="font-family:var(--fm);color:#64748b">${fmtN(totalRefQty)}</td>
+    <td><span class="proj-badge ${totalPredQty>totalRefQty?'pb-up':'pb-dn'}">${totalPredQty>totalRefQty?'↑':'↓'} ${Math.abs((totalPredQty-totalRefQty)/totalRefQty*100).toFixed(1)}%</span></td>
+  </tr></tbody></table>`;
+  document.getElementById('nn-qty-tbl').innerHTML=h;
+}
+function renderAll(yr){
+  renderKPI(yr);
+  renderCosto(yr);renderQty(yr);
+  renderTop15(yr);
+  renderProvM(yr);
+  renderHM('hm-prov',filteredHeatmapProv(yr),yr);
+  renderCC10(yr);
+  renderHM('hm-cc',D[`heatmap_cc_${yr}`],yr);
+  renderCatC(yr);renderCatQ(yr);
+  renderBubble(yr);
+  renderT30(yr);
+}
+
+function setYear(yr){
+  CY=yr;
+  document.querySelectorAll('.yb').forEach(b=>{
+    b.className='yb';
+    if(+b.textContent===yr) b.classList.add(yr===2025?'a25':'a26');
+  });
+  document.getElementById('tag26').classList.toggle('on',yr===2026);
+  document.getElementById('banner26').classList.toggle('on',yr===2026);
+  renderAll(yr);
+}
+
+
+/* ═══════════════════════════════════════════════
+   FILTRO DE PROVEEDOR — vincula todos los gráficos
+   ═══════════════════════════════════════════════ */
+let FILTER_PROV = null;  // null = sin filtro
+
+// Obtener lista completa de proveedores del año activo
+function getAllProviders(yr){
+  const s = D[`costo_prov_mensual_${yr}`].series;
+  const t = D[`top30_${yr}`].map(r=>r.Proveedor);
+  // union: series keys (cortos) + top30 (nombre largo)
+  const keys = Object.keys(s);
+  return t.length ? t : keys;
+}
+
+function buildDropdown(query){
+  const yr = CY;
+  const all = getAllProviders(yr);
+  const dd = document.getElementById('filter-dropdown');
+  const q = query.toLowerCase().trim();
+  const matches = q ? all.filter(p=>p.toLowerCase().includes(q)) : all;
+  dd.innerHTML = matches.slice(0,40).map(p=>`
+    <div class="filter-opt${FILTER_PROV===p?' sel':''}" onmousedown="selectProvider('${p.replace(/'/g,"\'")}')">
+      ${p}
+    </div>`).join('');
+}
+
+function openDropdown(){
+  buildDropdown(document.getElementById('filter-input').value);
+  document.getElementById('filter-dropdown').classList.add('open');
+}
+function closeDropdown(){
+  document.getElementById('filter-dropdown').classList.remove('open');
+}
+function onFilterInput(v){
+  buildDropdown(v);
+  openDropdown();
+  document.getElementById('filter-clear').classList.toggle('vis', v.length>0);
+  if(!v) clearFilter();
+}
+
+function selectProvider(name){
+  FILTER_PROV = name;
+  document.getElementById('filter-input').value = name;
+  document.getElementById('filter-clear').classList.add('vis');
+  document.getElementById('filter-tag-area').innerHTML =
+    `<span class="filter-tag">${name.length>40?name.substr(0,40)+'…':name}
+       <button onclick="clearFilter()">✕</button>
+     </span>`;
+  document.getElementById('filtered-note').classList.add('on');
+  closeDropdown();
+  renderAll(CY);
+}
+
+function clearFilter(){
+  FILTER_PROV = null;
+  document.getElementById('filter-input').value = '';
+  document.getElementById('filter-clear').classList.remove('vis');
+  document.getElementById('filter-tag-area').innerHTML = '';
+  document.getElementById('filtered-note').classList.remove('on');
+  renderAll(CY);
+}
+
+// ── helpers de filtrado por proveedor ─────────────────────────
+
+// Obtener clave corta en costo_prov_mensual que coincide con nombre largo
+function resolveProvKey(longName, yr){
+  const series = D[`costo_prov_mensual_${yr}`].series;
+  const keys = Object.keys(series);
+  const ln = longName.toLowerCase();
+  // exact match primero
+  let k = keys.find(k=>ln===k.toLowerCase());
+  if(k) return k;
+  // partial: cualquiera de las primeras 7 letras
+  k = keys.find(k=>ln.includes(k.toLowerCase().slice(0,7)) || k.toLowerCase().includes(ln.slice(0,7)));
+  return k || null;
+}
+
+// Filtrar array de costos mensuales al proveedor seleccionado
+function filteredMonthlyCost(yr){
+  if(!FILTER_PROV) return D[`costo_mensual_${yr}`];
+  const key = resolveProvKey(FILTER_PROV, yr);
+  const series = D[`costo_prov_mensual_${yr}`].series;
+  const labels = D[`costo_prov_mensual_${yr}`].labels;
+  if(!key) return {labels, values: labels.map(()=>0)};
+  return {labels, values: series[key].map(v=>v)};
+}
+
+// Filtrar top15
+function filteredTop15(yr){
+  if(!FILTER_PROV) return D[`top15_prov_${yr}`];
+  const key = resolveProvKey(FILTER_PROV, yr);
+  const series = D[`costo_prov_mensual_${yr}`];
+  if(!key) return {labels:[FILTER_PROV], values:[0]};
+  const total = series.series[key].reduce((a,b)=>a+b,0);
+  return {labels:[FILTER_PROV], values:[total]};
+}
+
+// Filtrar provM (series mensuales)
+function filteredProvMensual(yr){
+  if(!FILTER_PROV) return D[`costo_prov_mensual_${yr}`];
+  const key = resolveProvKey(FILTER_PROV, yr);
+  const base = D[`costo_prov_mensual_${yr}`];
+  if(!key) return {labels:base.labels, series:{[FILTER_PROV]:base.labels.map(()=>0)}};
+  return {labels:base.labels, series:{[key]:base.series[key]}};
+}
+
+// Filtrar heatmap prov
+function filteredHeatmapProv(yr){
+  if(!FILTER_PROV) return D[`heatmap_prov_${yr}`];
+  const hm = D[`heatmap_prov_${yr}`];
+  const ln = FILTER_PROV.toLowerCase();
+  const row = hm.rows.find(r=>ln.includes(r.label.toLowerCase().slice(0,6))||r.label.toLowerCase().includes(ln.slice(0,6)));
+  return {labels:hm.labels, rows: row?[row]:[]};
+}
+
+// Filtrar top30 tabla
+function filteredTop30(yr){
+  if(!FILTER_PROV) return D[`top30_${yr}`];
+  const ln = FILTER_PROV.toLowerCase();
+  return D[`top30_${yr}`].filter(r=>r.Proveedor.toLowerCase().includes(ln.slice(0,8))||ln.includes(r.Proveedor.toLowerCase().slice(0,8)));
+}
+
+// Filtrar bubble
+function filteredBubble(yr){
+  if(!FILTER_PROV) return D[`bubble_${yr}`];
+  const ln = FILTER_PROV.toLowerCase();
+  return D[`bubble_${yr}`].filter(r=>r.Proveedor.toLowerCase().includes(ln.slice(0,6))||ln.includes(r.Proveedor.toLowerCase().slice(0,6)));
+}
+
+// Filtrar OC count mensual (no disponible por proveedor → mostrar total o vacío)
+function filteredOCCount(yr){
+  // OC por proveedor no está en el dataset, siempre total
+  return D[`cantidad_oc_${yr}`];
+}
+
+/* ═══ INIT ═══ */
+renderAll(2025);
+setTimeout(async ()=>{
+  await runNNProjection();
+  document.getElementById('nn-msg-qty').textContent='Iniciando proyección de cantidades…';
+  await runNNQuantity();
+}, 800);
+</script>
+</body>
+</html>
